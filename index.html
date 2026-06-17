@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>소망 수족관</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #050a14;
+    --bg2: #080f1e;
+    --bg3: #0b1629;
+    --panel: rgba(10,20,45,0.85);
+    --border: rgba(80,160,255,0.15);
+    --border-bright: rgba(80,160,255,0.4);
+    --text: #c8dff7;
+    --text-dim: #6a90b8;
+    --text-bright: #e8f4ff;
+    --accent: #1a9aff;
+    --accent2: #00d4aa;
+    --accent3: #a855f7;
+    --glow: rgba(26,154,255,0.12);
+  }
+
+  body {
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 2.5rem 2rem 1.5rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  .site-title {
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    font-weight: 400;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+  .site-subtitle {
+    font-size: 1.9rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    letter-spacing: -0.02em;
+  }
+  .site-desc {
+    margin-top: 0.7rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* SELECTOR PANEL */
+  .selector-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 1.5rem;
+  }
+  .panel-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-size: 0.78rem;
+    color: var(--accent2);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* CATEGORY TABS */
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+  .cat-tab {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--accent); }
+  .cat-tab.active { border-color: var(--accent); color: var(--text-bright); background: rgba(26,154,255,0.15); }
+
+  /* TYPE CARDS */
+  .type-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: 1.5rem;
+    max-height: 200px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .type-card {
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    text-align: left;
+    width: 100%;
+  }
+  .type-card:hover { border-color: var(--border-bright); background: var(--glow); }
+  .type-card.selected { border-color: var(--accent); background: rgba(26,154,255,0.1); }
+  .type-card-name { font-size: 0.8rem; font-weight: 500; color: var(--text-bright); }
+  .type-card-quote { font-size: 0.7rem; color: var(--text-dim); margin-top: 0.25rem; line-height: 1.4; }
+
+  /* METHOD SECTION */
+  .method-cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.8rem;
+  }
+
+  /* GENERATE BUTTON */
+  .gen-btn {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, rgba(26,154,255,0.25), rgba(0,212,170,0.2));
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    color: var(--text-bright);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .gen-btn:hover { background: linear-gradient(135deg, rgba(26,154,255,0.4), rgba(0,212,170,0.3)); }
+  .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* RESULT PANEL */
+  .result-panel { min-height: 500px; }
+  .result-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    color: var(--text-dim);
+    gap: 1rem;
+    text-align: center;
+  }
+  .result-empty .bubble {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+  }
+  .result-empty p { font-size: 0.85rem; line-height: 1.7; }
+
+  /* RESULT CARD */
+  .result-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .result-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(26,154,255,0.05);
+  }
+  .combo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.6rem;
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 0.8rem;
+  }
+  .result-combo-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: var(--text-bright);
+    line-height: 1.4;
+  }
+
+  /* WISH + METHOD COLUMNS */
+  .result-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .meta-block { padding: 1.2rem 1.5rem; background: var(--bg3); }
+  .meta-block:first-child { background: rgba(26,154,255,0.05); }
+  .meta-block:last-child { background: rgba(0,212,170,0.05); }
+  .meta-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 0.4rem;
+  }
+  .meta-title { font-size: 1rem; font-weight: 600; color: var(--text-bright); margin-bottom: 0.4rem; }
+  .meta-quote { font-size: 0.78rem; color: var(--text-dim); line-height: 1.6; margin-bottom: 0.6rem; font-style: italic; }
+  .meta-examples { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .meta-example-tag {
+    font-size: 0.65rem;
+    padding: 0.18rem 0.45rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-dim);
+  }
+
+  /* 7 FEATURE CARDS */
+  .features-section { padding: 1.5rem; border-bottom: 1px solid var(--border); }
+  .features-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.7rem;
+  }
+  .feature-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .feature-card:hover { border-color: var(--border-bright); }
+  .feature-num {
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+    opacity: 0.8;
+  }
+  .feature-name {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-bright);
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .feature-items { display: flex; flex-direction: column; gap: 0.2rem; }
+  .feature-item {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    line-height: 1.4;
+    padding-left: 0.6rem;
+    position: relative;
+  }
+  .feature-item::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--border-bright);
+    font-size: 0.6rem;
+  }
+  .feature-note {
+    margin-top: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--accent2);
+    opacity: 0.7;
+    line-height: 1.4;
+    font-style: italic;
+  }
+
+  /* PROMPT SECTION */
+  .prompt-section { padding: 1.5rem; }
+  .prompt-tabs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .prompt-tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .prompt-tab {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.75rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.18s;
+  }
+  .prompt-tab + .prompt-tab { border-left: 1px solid var(--border); }
+  .prompt-tab.active { background: rgba(26,154,255,0.18); color: var(--text-bright); }
+  .copy-btn {
+    font-size: 0.72rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid var(--accent2);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--accent2);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.2s;
+  }
+  .copy-btn:hover { background: rgba(0,212,170,0.15); }
+  .copy-btn.copied { color: var(--accent); border-color: var(--accent); }
+  .lang-toggle {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .lang-btn {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.6rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.18s;
+  }
+  .lang-btn + .lang-btn { border-left: 1px solid var(--border); }
+  .lang-btn.active { background: rgba(26,154,255,0.18); color: var(--text-bright); }
+  .prompt-box {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    font-size: 0.78rem;
+    color: var(--text);
+    line-height: 1.8;
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .prompt-suffix {
+    margin-top: 0.5rem;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+  }
+
+  .hidden { display: none !important; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+    .result-meta { grid-template-columns: 1fr; }
+    .selector-panel { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="site-title">Wish Aquarium</p>
+  <h1 class="site-subtitle">소망 해양생물 생성기</h1>
+  <p class="site-desc">소망 상황과 소망을 대하는 방식을 선택하면<br>하나의 상징적 해양생물과 Midjourney 프롬프트가 생성됩니다.</p>
+</div>
+
+<div class="main">
+
+  <!-- SELECTOR PANEL -->
+  <aside class="selector-panel">
+    <p class="panel-label">조합 선택</p>
+
+    <!-- WISH SITUATION -->
+    <p class="section-title">소망 상황</p>
+    <div class="cat-tabs" id="wish-cat-tabs"></div>
+    <div class="type-list" id="wish-type-list"></div>
+
+    <!-- METHOD -->
+    <p class="section-title">소망을 대하는 방식</p>
+    <div class="method-cat-tabs" id="method-cat-tabs"></div>
+    <div class="type-list" id="method-type-list"></div>
+
+    <button class="gen-btn" id="gen-btn" disabled>생물 생성하기</button>
+  </aside>
+
+  <!-- RESULT PANEL -->
+  <main class="result-panel">
+    <div class="result-empty" id="result-empty">
+      <div class="bubble">🪸</div>
+      <p>소망 상황과 소망을 대하는 방식을<br>선택하면 해양생물이 나타납니다.</p>
+    </div>
+
+    <div class="result-card hidden" id="result-card">
+
+      <div class="result-header">
+        <div class="combo-badge">
+          <span id="r-wish-cat"></span>
+          <span>×</span>
+          <span id="r-method-cat"></span>
+        </div>
+        <h2 class="result-combo-title" id="r-combo-title"></h2>
+      </div>
+
+      <div class="result-meta">
+        <div class="meta-block">
+          <p class="meta-tag">소망 상황</p>
+          <p class="meta-title" id="r-wish-title"></p>
+          <p class="meta-quote" id="r-wish-quote"></p>
+          <div class="meta-examples" id="r-wish-examples"></div>
+        </div>
+        <div class="meta-block">
+          <p class="meta-tag">소망을 대하는 방식</p>
+          <p class="meta-title" id="r-method-title"></p>
+          <p class="meta-quote" id="r-method-quote"></p>
+          <div class="meta-examples" id="r-method-examples"></div>
+        </div>
+      </div>
+
+      <div class="features-section">
+        <p class="features-label">7개 특징 카드</p>
+        <div class="features-grid" id="r-features"></div>
+      </div>
+
+      <div class="prompt-section">
+        <div class="prompt-tabs-row">
+          <div class="prompt-tabs">
+            <button class="prompt-tab active" id="tab-full">전체</button>
+            <button class="prompt-tab" id="tab-short">압축</button>
+          </div>
+          <div class="lang-toggle">
+            <button class="lang-btn active" id="lang-ko">KO</button>
+            <button class="lang-btn" id="lang-en">EN</button>
+          </div>
+          <button class="copy-btn" id="copy-btn">복사</button>
+        </div>
+        <div class="prompt-box" id="r-prompt"></div>
+        <p class="prompt-suffix">--v 6.1 --style raw · --ar 소망 상황에 따라 자동 결정</p>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = {
+  wish: {
+    "경제적 소망": [
+      {
+        title: "안정 축적형",
+        quote: "무너지지 않을 기반을 만들고 싶다",
+        examples: ["저축", "내 집 마련", "안정적 직장", "생활 안정", "미래 대비"],
+        features: {
+          silhouette: ["둥글고 압축된 형태", "아래로 무게 중심이 있음", "안정적인 대칭 구조", "단단한 조개형 실루엣"],
+          silhouetteNote: "쉽게 흔들리지 않는 구조",
+          organStructure: ["두꺼운 외피", "내부 보호막", "작은 눈", "외부 자극 최소 감지 기관"],
+          organStructureNote: "외부 리스크보다 '보존'에 집중",
+          texture: ["광물", "진주", "매끄러운 암석", "압축된 금속"],
+          textureNote: "오래 압력을 견딘 느낌",
+          weight: ["매우 무거움", "내부 밀도 높음", "속이 꽉 차 있음"],
+          weightNote: "느리지만 절대 흔들리지 않음"
+        },
+        featuresEN: {
+          silhouette: ["round and compressed form", "center of gravity pulled downward", "stable symmetrical structure", "hard shell-like silhouette"],
+          organStructure: ["thick outer skin", "internal protective membrane", "small eyes", "minimal external stimulus sensors"],
+          texture: ["mineral", "pearl", "smooth stone", "compressed metal"],
+          weight: ["extremely heavy", "high internal density", "solid and full inside"]
+        }
+      },
+      {
+        title: "상승 경쟁형",
+        quote: "더 높은 위치로 올라가고 싶다",
+        examples: ["승진", "연봉 상승", "성공", "커리어 성장", "사회적 상승"],
+        features: {
+          silhouette: ["위로 날카롭게 치솟음", "유선형", "창처럼 뻗은 형태", "공격적인 방향성"],
+          silhouetteNote: "계속 위를 향하는 생물",
+          organStructure: ["긴 등지느러미", "추진 기관 발달", "날카로운 턱", "방향 탐지 기관"],
+          organStructureNote: "계속 앞질러야 생존 가능",
+          texture: ["크롬 금속", "날카로운 비늘", "반사광 강함"],
+          textureNote: "차갑고 효율적",
+          weight: ["가벼운 편", "속도 중심 구조", "압축된 근육형"],
+          weightNote: "직선 돌진형 고속 유영"
+        },
+        featuresEN: {
+          silhouette: ["sharply rising upward", "streamlined", "spear-like elongated form", "aggressive directionality"],
+          organStructure: ["elongated dorsal fin", "highly developed propulsion organs", "sharp jaw", "directional sensing organ"],
+          texture: ["chrome metal", "razor-edged scales", "strong reflective surface"],
+          weight: ["relatively light", "speed-optimized structure", "compressed muscle-type body"]
+        }
+      },
+      {
+        title: "생존 탈출·자유형",
+        quote: "돈으로 불안과 속박에서 벗어나고 싶다",
+        examples: ["취업 불안", "미래 불안", "생계 압박", "경쟁 스트레스", "실패 공포 탈출"],
+        features: {
+          silhouette: ["중심이 없는 퍼지는 형태", "꽃이 물속에서 흐드러지는 구조", "얇은 막들이 여러 겹 퍼짐", "긴 섬유질 꼬리", "조류 따라 흩날리는 군체형 실루엣"],
+          silhouetteNote: "고정된 형태를 거부하는 생물",
+          organStructure: ["꽃가루처럼 퍼지는 포자 기관", "얇은 반투명 막 지느러미", "물결 따라 펼쳐지는 촉수", "산호처럼 가지치는 호흡기관", "외부 압력을 감지하는 미세 섬모"],
+          organStructureNote: "확산, 회피, 흐름 적응으로 생존",
+          texture: ["젖은 꽃잎 같은 표면", "반투명 실리콘 막", "얇은 해파리 조직", "습도감 있는 피부", "빛에 따라 흐려지는 경계"],
+          textureNote: "손에 잡히지 않는 느낌",
+          weight: ["거의 무중력처럼 가벼움", "내부가 비어 있음", "압축보다 확산에 가까움"],
+          weightNote: "한 곳에 정착하지 않음"
+        },
+        featuresEN: {
+          silhouette: ["centerless diffusing form", "flower blooming underwater structure", "multiple thin membranes spreading outward", "long fibrous tail", "current-drifting colony-type silhouette"],
+          organStructure: ["pollen-like dispersing spore organ", "thin translucent membrane fins", "current-following spreading tentacles", "coral-branching respiratory organ", "micro cilia sensing external pressure"],
+          texture: ["wet petal-like surface", "semi-transparent silicone membrane", "thin jellyfish tissue", "moisture-laden skin", "edges blurring with light"],
+          weight: ["near-weightless lightness", "hollow interior", "closer to diffusion than compression"]
+        }
+      },
+      {
+        title: "희귀 가치형",
+        quote: "남들이 가지지 못한 성공을 원한다",
+        examples: ["고급 브랜드", "희소성", "특별한 능력", "상위 1%", "프리미엄 삶"],
+        features: {
+          silhouette: ["과장된 장식 구조", "우아하게 펼쳐진 지느러미", "희귀 생물 느낌"],
+          silhouetteNote: "전시되는 존재",
+          organStructure: ["발광 장식기관", "긴 꼬리", "왕관 같은 돌기", "과시형 패턴"],
+          organStructureNote: "존재 자체가 가치",
+          texture: ["보석", "유리", "홀로그램", "투명 금속"],
+          textureNote: "희귀 광물 같은 피부",
+          weight: ["실제론 가볍지만 시각적으로 무겁게 느껴짐"],
+          weightNote: "천천히 우아하게 부유"
+        },
+        featuresEN: {
+          silhouette: ["exaggerated ornamental structure", "elegantly spread fins", "rare creature appearance"],
+          organStructure: ["luminous decorative organ", "long trailing tail", "crown-like protrusions", "display-type patterning"],
+          texture: ["gemstone", "glass", "holographic surface", "transparent metal"],
+          weight: ["physically light but visually appears heavy"]
+        }
+      },
+      {
+        title: "투자 확장형",
+        quote: "돈이 계속 증식되길 원한다",
+        examples: ["투자", "사업 확장", "자산 증식", "시스템 구축", "수익 구조"],
+        features: {
+          silhouette: ["계속 분기되는 형태", "가지처럼 퍼짐", "군체 구조"],
+          silhouetteNote: "증식하는 생물",
+          organStructure: ["다중 촉수", "분열 기관", "먹이 저장소", "연결 구조"],
+          organStructureNote: "네트워크형 생물",
+          texture: ["반유기체 느낌", "살아있는 금속", "성장층 존재"],
+          textureNote: "계속 확장되는 피부 구조",
+          weight: ["중심은 무겁지만 끝으로 갈수록 가벼워짐"],
+          weightNote: "천천히 영역을 넓힘"
+        },
+        featuresEN: {
+          silhouette: ["continuously branching form", "spreading like tree branches", "colony structure"],
+          organStructure: ["multiple tentacles", "fission organ", "food storage chamber", "interconnected network structure"],
+          texture: ["semi-organic texture", "living metal quality", "visible growth layers"],
+          weight: ["heavy at center, gradually lighter toward the edges"]
+        }
+      }
+    ],
+    "관계적 소망": [
+      {
+        title: "교감·존재형",
+        quote: "잃지 않고 오래 함께 있고 싶다",
+        examples: ["말 안 해도 통하는 관계", "깊은 대화", "감정 공유", "진심으로 이해받는 감각"],
+        features: {
+          silhouette: ["큰 중심 몸체 안에 작은 개체들이 들어 있는 구조", "산호 군락 + 자궁 같은 형태", "바깥으로 퍼지기보다 안쪽으로 감싸는 구조", "둥글고 깊은 곡선 중심"],
+          silhouetteNote: "누군가를 안에 품고 살아가는 생물",
+          organStructure: ["감싸는 막 지느러미", "내부 순환 발광관", "외부 충격 흡수층", "여러 개체가 한 몸처럼 연결된 영양기관"],
+          organStructureNote: "함께 유지되는 생명체",
+          texture: ["따뜻한 진주 표면", "말랑한 해양 포유류 피부", "은은한 코랄빛 내부광", "깊은 물속 양막 같은 반투명 막"],
+          textureNote: "체온 같은 안정감",
+          weight: ["매우 묵직함", "중심 밀도 높음", "쉽게 이동하지 않음"],
+          weightNote: "오래 버티고 지켜내는 관계"
+        },
+        featuresEN: {
+          silhouette: ["large central body enclosing smaller organisms", "coral colony meets womb-like form", "inward-embracing rather than outward-spreading structure", "round deep-curved center"],
+          organStructure: ["enveloping membrane fins", "internal circulating luminous ducts", "external impact-absorbing layer", "nutrient organ connecting multiple bodies as one"],
+          texture: ["warm pearl surface", "soft marine mammal skin", "subtle coral-hued inner glow", "amniotic semi-transparent membrane in deep water"],
+          weight: ["very heavy", "high central density", "rarely moves from its position"]
+        }
+      },
+      {
+        title: "형제·친구 동행형",
+        quote: "같이 웃고 움직이는 관계를 원한다",
+        examples: ["오래된 친구", "형제 같은 관계", "함께 성장", "편한 사이"],
+        features: {
+          silhouette: ["여러 개체가 나란히 흐르는 구조", "떼 형태지만 각 개체 모양은 조금씩 다름", "유영 방향이 계속 맞춰짐", "서로 꼬리나 지느러미 끝이 이어져 있음"],
+          silhouetteNote: "따로 존재하지만 계속 함께 움직이는 생물",
+          organStructure: ["리듬 동기화 기관", "빛 공유 촉수", "서로 속도 감지하는 얇은 섬유", "웃음처럼 퍼지는 잔광 기관"],
+          organStructureNote: "같은 방향으로 살아가는 연결",
+          texture: ["투명한 유리 알갱이 질감", "밝은 오렌지/민트/코랄 발광", "말랑한 젤 조직", "물방울 같은 반사광"],
+          textureNote: "가까워질수록 더 밝아짐",
+          weight: ["가볍고 탄성 있음", "군집일 때 안정됨"],
+          weightNote: "함께 있을 때 더 편안한 존재"
+        },
+        featuresEN: {
+          silhouette: ["multiple organisms flowing side by side", "school formation with slightly varying individual shapes", "continuously synchronized swimming direction", "tails and fin tips lightly touching each other"],
+          organStructure: ["rhythm-synchronizing organ", "light-sharing tentacles", "thin fibers sensing each other's speed", "afterglow organ spreading like laughter"],
+          texture: ["transparent glass-bead texture", "bright orange, mint, and coral luminescence", "soft gel tissue", "water-droplet-like reflections"],
+          weight: ["light and elastic", "more stable when grouped"]
+        }
+      },
+      {
+        title: "연인 융합형",
+        quote: "한 사람과 깊게 섞이고 싶다",
+        examples: ["사랑", "감정 공유", "둘만의 세계", "가까워지고 싶은 욕망"],
+        features: {
+          silhouette: ["두 개체의 경계가 섞여 있는 형태", "꽃잎처럼 얽힌 얇은 막", "서로 관통하는 촉수 구조", "대칭 같지만 미세하게 어긋남"],
+          silhouetteNote: "둘이 점점 하나의 형태가 되어가는 생물",
+          organStructure: ["접촉 반응 발광기관", "심장 근처 공명막", "서로 체온 교환하는 순환관", "감정 동기화 촉수"],
+          organStructureNote: "접촉 자체가 생존 에너지",
+          texture: ["젖은 꽃잎 같은 표면", "얇고 투명한 막", "핑크/라벤더/유백색 발광", "숨결처럼 흐려지는 경계"],
+          textureNote: "감정 따라 투명도 변화",
+          weight: ["매우 가볍고 유동적", "내부가 비어 있는 느낌"],
+          weightNote: "감정 상태 따라 형태 변화 큼"
+        },
+        featuresEN: {
+          silhouette: ["two bodies with blurred boundaries", "petal-like interwoven thin membranes", "mutually penetrating tentacle structure", "near-symmetrical but subtly misaligned"],
+          organStructure: ["touch-reactive luminous organ", "resonating membrane near the heart", "heat-exchanging circulatory ducts", "emotion-synchronizing tentacles"],
+          texture: ["wet petal-like surface", "thin transparent membrane", "pink, lavender, milky-white luminescence", "breath-like blurring edges"],
+          weight: ["very light and fluid", "feels hollow inside"]
+        }
+      },
+      {
+        title: "관계 회복형",
+        quote: "끊어졌다 멀어졌다 다시 이어지는 관계",
+        examples: ["다시 만나는 친구", "멀어졌다 가까워지는 사이", "애증 관계"],
+        features: {
+          silhouette: ["원형 궤도를 가진 형태", "꼬리가 길게 회전하며 이어짐", "일부가 끊어진 듯 보이지만 다시 연결됨"],
+          silhouetteNote: "계속 서로 주변을 맴도는 생물",
+          organStructure: ["기억 신호 저장기관", "반복 발광 패턴", "거리 감응 촉수", "오래된 연결 흔적 조직"],
+          organStructureNote: "완전히 끊어지지 않는 관계",
+          texture: ["오래된 필름 같은 표면", "흐릿한 청색 발광", "마모된 유리 질감", "층층이 쌓인 막 구조"],
+          textureNote: "시간 흔적이 몸에 남음",
+          weight: ["가볍지만 아래로 처짐", "내부에 빈 공간 존재"],
+          weightNote: "사라진 연결의 잔향"
+        },
+        featuresEN: {
+          silhouette: ["circular-orbit body form", "long rotating tail looping back", "appears partially severed but reconnects"],
+          organStructure: ["memory signal storage organ", "repeating luminous pattern", "distance-sensing tentacles", "aged connection trace tissue"],
+          texture: ["old film-like surface", "hazy blue luminescence", "worn glass texture", "layered stacked membrane structure"],
+          weight: ["light but drooping downward", "hollow space inside"]
+        }
+      },
+      {
+        title: "소속 군체형",
+        quote: "어딘가에 속해 있다는 감각을 원한다",
+        examples: ["커뮤니티", "팀", "팬덤", "동아리"],
+        features: {
+          silhouette: ["단독으로 보면 미완성", "군체일 때 거대한 형상 완성", "플랑크톤 떼 같은 확산 구조", "전체가 하나의 거대한 생물처럼 움직임"],
+          silhouetteNote: "함께 있을 때만 완성되는 존재",
+          organStructure: ["군집 신호망", "동시 발광 기관", "거리 유지 감각막", "집단 방향 조절 기관"],
+          organStructureNote: "개체보다 흐름이 우선",
+          texture: ["미세 입자형 발광", "반투명 플랑크톤 조직", "코랄/네온 오렌지 빛", "얇은 막이 계속 흔들림"],
+          textureNote: "군체 밀도 따라 밝기 변화",
+          weight: ["개별 존재는 매우 가벼움", "군체화될수록 압축감 증가"],
+          weightNote: "함께일 때 무게가 달라짐"
+        },
+        featuresEN: {
+          silhouette: ["incomplete when alone", "forms vast shape when in colony", "plankton swarm-like diffuse structure", "entire group moves as one giant organism"],
+          organStructure: ["colony signal network", "simultaneous luminescence organ", "spacing-maintenance sensory membrane", "collective directional control organ"],
+          texture: ["micro-particle luminescence", "semi-transparent plankton tissue", "coral and neon-orange light", "thin membranes in constant motion"],
+          weight: ["individual unit extremely light", "increasing compression as colony grows"]
+        }
+      }
+    ],
+    "자기실현 소망": [
+      {
+        title: "하고 싶은 일 지속형",
+        quote: "좋아하는 일을 오래 하고 싶다",
+        examples: ["그림 계속 그리기", "디자인 업으로 삼기", "좋아하는 분야로 먹고살기"],
+        features: {
+          silhouette: ["특정 기관이 오래 자라난 형태", "반복 사용된 흔적이 남은 구조", "손때 묻은 도구 같은 실루엣"],
+          silhouetteNote: "한 가지를 오래 반복해온 생물",
+          organStructure: ["특정 촉수/지느러미만 발달", "반복 움직임에 특화된 관절 구조", "마모된 성장선 존재"],
+          organStructureNote: "오랜 반복과 숙련",
+          texture: ["오래 사용된 세라믹 같은 표면", "부분적으로 닳은 질감", "은은한 작업등 같은 발광", "작은 개성이 담긴 무늬"],
+          textureNote: "사용된 시간이 보이는 표면",
+          weight: ["안정적인 중심 구조", "반복 사용으로 압축된 느낌"],
+          weightNote: "꾸준함의 밀도"
+        },
+        featuresEN: {
+          silhouette: ["certain organs grown long through repeated use", "structure bearing traces of habitual motion", "well-worn tool-like silhouette"],
+          organStructure: ["only specific tentacles or fins fully developed", "joint structure specialized for repetitive movement", "worn growth lines visible on surface"],
+          texture: ["long-used ceramic-like surface", "partially worn-down texture", "soft work-lamp luminescence", "patterns encoding small personal quirks"],
+          weight: ["stable central structure", "compressed feeling from repeated use"]
+        }
+      },
+      {
+        title: "결과 만들어내기형",
+        quote: "눈에 보이는 성과를 만들고 싶다",
+        examples: ["포트폴리오 완성", "작품 전시", "브랜드 런칭"],
+        features: {
+          silhouette: ["단계적으로 조립된 형태", "층층이 완성되는 구조", "건축적인 실루엣"],
+          silhouetteNote: "무언가를 계속 구축하는 생물",
+          organStructure: ["재료를 모으는 저장기관", "구조 생성 촉수", "형태를 이어 붙이는 관절기관"],
+          organStructureNote: "만드는 행위 중심",
+          texture: ["반광택 금속 + 유기체 혼합", "작업 흔적 같은 스크래치", "청록/화이트 발광"],
+          textureNote: "미완성과 완성이 공존",
+          weight: ["중심부 무거움", "외부는 계속 증축 중"],
+          weightNote: "꾸준함의 밀도"
+        },
+        featuresEN: {
+          silhouette: ["stepwise assembled form", "layer-by-layer completing structure", "architectural silhouette"],
+          organStructure: ["material-gathering storage organ", "structure-generating tentacles", "joint organ that connects and attaches forms"],
+          texture: ["semi-gloss metal mixed with organic matter", "scratch marks like work traces", "teal and white luminescence"],
+          weight: ["heavy at the core", "exterior continuously under construction"]
+        }
+      },
+      {
+        title: "자기 기준 정립형",
+        quote: "남의 기준이 아니라 내 기준으로 선택하고 싶다",
+        examples: ["내가 무엇을 좋아하는지 알고 싶다", "내 가치 기준을 분명히 하고 싶다"],
+        features: {
+          silhouette: ["중심축이 분명한 형태", "주변은 유동적이지만 코어는 단단함", "나침반, 조개, 심해 생물의 척추 구조가 섞인 느낌"],
+          silhouetteNote: "흐름 속에서도 자기 방향을 잃지 않는 생물",
+          organStructure: ["방향을 감지하는 안테나형 촉수", "중심부에 고정된 발광 코어", "외부 자극을 걸러내는 얇은 막", "하나의 깊은 중심 감각기관"],
+          organStructureNote: "자기 기준으로 여과하는",
+          texture: ["매끈한 흑진주", "깊은 남색, 청록, 은은한 백색 발광", "외곽 막은 투명하고 중심부는 불투명함", "차분하고 정제된 표면"],
+          textureNote: "겉은 흔들리지만 안쪽은 단단함",
+          weight: ["중심 밀도 높음", "외부는 가볍게 흔들리지만 내부는 단단함", "코어가 아래로 깊게 박힌 느낌"],
+          weightNote: "판단 기준이 안쪽에 고정된 상태"
+        },
+        featuresEN: {
+          silhouette: ["form with a clearly defined central axis", "fluid periphery with a solid core", "compass, shell, and deep-sea vertebrate structure fused together"],
+          organStructure: ["antenna-type tentacles sensing direction", "fixed luminous core at the center", "thin membrane filtering external stimuli", "single deep central sensory organ"],
+          texture: ["smooth black pearl", "deep navy, teal, subtle white luminescence", "transparent outer membrane with opaque interior", "calm and refined surface"],
+          weight: ["high central density", "exterior sways lightly while interior remains firm", "core deeply anchored downward"]
+        }
+      }
+    ],
+    "건강·생존 소망": [
+      {
+        title: "병상 회복형",
+        quote: "치료가 잘 끝나고 다시 일상으로 돌아가고 싶다",
+        examples: ["큰 수술 후 회복", "장기 치료", "일상 복귀"],
+        features: {
+          silhouette: ["손상된 지느러미가 다시 자라나는 형태", "몸 일부가 비어 있거나 찢어져 있지만 새 조직이 돋아나는 구조", "완성된 생물보다 '복구 중인 생물'처럼 보임"],
+          silhouetteNote: "상처 입은 몸을 다시 이어 붙이는 생물",
+          organStructure: ["불가사리, 해삼, 해파리의 재생 기관이 섞인 형태", "몸 안쪽에서 새살처럼 빛나는 발광 기관", "외부 자극을 막는 보호 점액층", "약물이나 치료 흔적처럼 흐르는 관 구조"],
+          organStructureNote: "회복 중인 상태가 시각적으로 보임",
+          texture: ["새살 같은 연한 유백색 젤 조직", "오래된 상처 부위는 거칠고 어두움", "민트, 살구빛, 약한 흰색 발광", "표면에 봉합선처럼 얇은 선이 있음"],
+          textureNote: "아픔과 회복이 동시에 보이는 생물",
+          weight: ["몸 전체는 약하고 가벼움", "회복 중인 부위만 부풀어 있고 밀도가 있음", "중심이 흔들리지만 생명력이 남아 있음"],
+          weightNote: "다시 일상으로 돌아가려는 소망"
+        },
+        featuresEN: {
+          silhouette: ["damaged fins regrowing", "parts of the body hollow or torn, with new tissue emerging", "looks more like a creature under repair than a complete one"],
+          organStructure: ["regenerative organs blending starfish, sea cucumber, and jellyfish", "inner luminous organ glowing like new flesh", "protective mucus layer blocking external stimuli", "tube structure flowing like treatment or medication traces"],
+          texture: ["soft milky-white gel tissue like new skin", "older wound areas rough and darkened", "mint, peach, and faint white luminescence", "thin suture-like lines on the surface"],
+          weight: ["overall body weak and light", "only recovering areas swollen with density", "unstable center but life force remaining"]
+        }
+      },
+      {
+        title: "가족 건강 기원형",
+        quote: "내가 사랑하는 사람이 아프지 않았으면 좋겠다",
+        examples: ["부모님 건강 기원", "아픈 가족의 완치", "가족이 오래 곁에"],
+        features: {
+          silhouette: ["큰 생물이 작은 생물을 품고 있는 형태", "조개, 고래, 산호 둥지 같은 구조", "바깥은 둥글고 안쪽은 보호 공간처럼 비어 있음", "몸 전체가 하나의 보호막처럼 보임"],
+          silhouetteNote: "다른 생명을 품고 지키는 생물",
+          organStructure: ["안쪽 개체를 감싸는 막 지느러미", "내부 온도를 유지하는 순환관", "바깥 위험을 감지하는 작은 눈 여러 개", "안쪽으로 빛을 보내는 중심 발광기관"],
+          organStructureNote: "자기 몸보다 타인의 생명을 먼저 보호",
+          texture: ["따뜻한 아이보리, 코랄, 연한 골드빛", "진주처럼 매끄러운 외피", "안쪽은 양막처럼 반투명하고 부드러움", "외부는 단단하지만 내부는 말랑함"],
+          textureNote: "겉은 보호, 안은 온기",
+          weight: ["중심부가 매우 묵직함", "쉽게 움직이지 않고 한자리에 머무름", "안쪽 생명을 지키기 위해 무게를 가진 형태"],
+          weightNote: "대신 버티고 싶은 마음"
+        },
+        featuresEN: {
+          silhouette: ["large creature enclosing a smaller one", "shell, whale, coral-nest-like structure", "round exterior with hollow protective space inside", "entire body appearing as a single protective shield"],
+          organStructure: ["membrane fins enveloping the inner organism", "circulatory tubes maintaining internal temperature", "multiple small eyes detecting external threats", "central luminous organ sending light inward"],
+          texture: ["warm ivory, coral, and soft gold hues", "pearl-smooth outer skin", "inner surface translucent and soft like an amniotic membrane", "hard exterior with a soft interior"],
+          weight: ["very heavy at the center", "stays in one place without moving easily", "weight carried to protect the life within"]
+        }
+      },
+      {
+        title: "노년 신체 보존형",
+        quote: "나이가 들어도 몸이 더 무너지지 않았으면 좋겠다",
+        examples: ["인공관절", "임플란트", "보청기", "보조기구"],
+        features: {
+          silhouette: ["조각조각 이어 붙인 듯한 생물", "몸 일부는 자연 조직, 일부는 인공 구조", "비대칭이지만 오래 버틴 형태", "한쪽 지느러미가 길게 뻗어 지팡이처럼 바닥을 짚는 형태"],
+          silhouetteNote: "시간과 치료의 흔적을 몸에 붙이고 살아가는 생물",
+          organStructure: ["금속성 관절 지느러미", "인공 렌즈처럼 빛나는 눈", "보조 호흡관 같은 아가미", "오래된 껍질 위에 새로 덧댄 패치 구조", "몸 곳곳에 봉합된 연결부"],
+          organStructureNote: "자연 신체와 의학적 신체가 함께 생존",
+          texture: ["오래된 조개껍질 같은 거친 표면", "일부 지느러미 끝은 매끈하게 닳아 있음", "회백색, 딥그린, 흐린 은빛, 옅은 블루", "눈과 아가미 주변만 희미하게 따뜻한 빛", "세라믹처럼 보이는 매끈한 보강층"],
+          textureNote: "오래 사용된 도구처럼 시간이 배어 있음",
+          weight: ["전체적으로 무겁고 낮게 가라앉은 느낌", "속도는 느리지만 중심이 안정적", "지팡이 지느러미가 바닥에 닿을 때마다 무게가 분산됨"],
+          weightNote: "오늘도 자기 힘으로 한 걸음"
+        },
+        featuresEN: {
+          silhouette: ["pieced-together creature", "parts natural tissue, parts artificial structure", "asymmetrical but long-enduring form", "one fin elongated downward like a walking staff"],
+          organStructure: ["metallic joint fins", "eyes gleaming like artificial lenses", "gills resembling breathing tubes", "patch structure layered over aged shell", "sutured connection points throughout the body"],
+          texture: ["rough old shell-like surface", "some fin tips worn smooth from repeated contact", "ash-white, deep green, hazy silver, faint blue", "faint warm glow only around the eyes and gills", "smooth ceramic-looking reinforcement layer"],
+          weight: ["overall heavy and low-set", "slow but stable center", "weight distributes each time the staff-fin touches the ground"]
+        }
+      },
+      {
+        title: "마지막 시간 연장형",
+        quote: "조금만 더 오래 함께 있고 싶다",
+        examples: ["고통 없이 조금만 더 곁에", "하루라도 더 편안하길"],
+        features: {
+          silhouette: ["거의 사라질 듯 투명한 생물", "몸의 일부가 물속에 흩어지는 형태", "얇은 막과 잔광만 남은 해파리/심해 유령 생물", "형태보다 빛의 흔적으로 존재함"],
+          silhouetteNote: "사라지기 직전의 빛을 붙잡고 있는 생물",
+          organStructure: ["아주 약한 중심 발광기관", "천천히 풀어지는 지느러미", "마지막 에너지를 저장하는 작은 빛주머니", "주변 생물과 미세하게 연결된 기억 섬유"],
+          organStructureNote: "평온한 지속을 원하는 상태",
+          texture: ["거의 투명한 막", "유백색, 흐린 블루, 아주 약한 금빛", "경계가 물에 녹아드는 느낌", "만지면 사라질 것 같은 표면"],
+          textureNote: "존재보다 잔광이 더 오래 남음",
+          weight: ["거의 무게가 없음", "떠 있는 듯 가라앉는 듯함", "내부 밀도는 거의 비어 있음"],
+          weightNote: "조금 더 머물기를 바라는 소망"
+        },
+        featuresEN: {
+          silhouette: ["nearly transparent creature about to disappear", "parts of the body dissolving into the water", "jellyfish or deep-sea ghost creature with only thin membranes and afterglow remaining", "existing more as a trace of light than a form"],
+          organStructure: ["very faint central luminous organ", "slowly unraveling fins", "small light-sac storing the last energy", "memory fibers faintly connected to nearby creatures"],
+          texture: ["near-transparent membrane", "milky white, hazy blue, very faint gold", "edges dissolving into the water", "surface that feels like it would vanish if touched"],
+          weight: ["almost weightless", "seeming to float and sink at once", "interior nearly hollow"]
+        }
+      }
+    ],
+    "성장 소망": [
+      {
+        title: "공부 축적형",
+        quote: "배운 것이 머릿속에 오래 남았으면 좋겠다",
+        examples: ["시험공부 꾸준히", "전공 지식 축적"],
+        features: {
+          silhouette: ["조개나 산호처럼 층이 쌓인 형태", "얇은 판들이 반복적으로 덧붙는 구조", "몸 전체에 지식의 층이 고르게 쌓임", "오래된 산호탑이나 조개껍질처럼 보임"],
+          silhouetteNote: "배운 시간이 몸에 층으로 남는 생물",
+          organStructure: ["몸 표면에 얇은 비늘판이 반복적으로 자람", "각 비늘판 안에 기억 조각처럼 빛나는 발광점", "지식을 걸러내는 여과 촉수", "표면 전체가 정보를 받아들이는 감각막처럼 작동"],
+          organStructureNote: "공부한 내용이 몸의 일부로 축적",
+          texture: ["반투명 조개껍질 질감", "민트, 연한 시안, 유백색 발광", "오래된 부분은 살짝 탁하고 새 층은 맑음", "표면에 얇은 성장선이 반복"],
+          textureNote: "층마다 다르게 저장된 빛",
+          weight: ["중심부는 점점 묵직해짐", "바깥층은 얇고 섬세함", "시간이 쌓일수록 안정적인 밀도가 생김"],
+          weightNote: "사라지지 않는 축적"
+        },
+        featuresEN: {
+          silhouette: ["layered form like shell or coral", "structure of thin plates repeatedly added on", "knowledge layers evenly accumulated across the entire body", "resembles an ancient coral tower or shell"],
+          organStructure: ["thin scale-plates repeatedly growing on the surface", "glowing points inside each plate like memory fragments", "filter tentacles sifting knowledge", "entire surface functioning as a sensory membrane receiving information"],
+          texture: ["semi-transparent shell-like texture", "mint, soft cyan, and milky-white luminescence", "older layers slightly clouded, new layers clear", "thin growth lines repeating across the surface"],
+          weight: ["center growing heavier over time", "outer layers thin and delicate", "stable density building with accumulated time"]
+        }
+      },
+      {
+        title: "운동 훈련형",
+        quote: "반복을 통해 몸이 움직임을 기억했으면 좋겠다",
+        examples: ["운동 자세가 몸에 익기", "근력이 조금씩 붙기"],
+        features: {
+          silhouette: ["유선형이지만 과하게 날카롭지 않음", "반복된 움직임으로 다듬어진 형태", "지느러미가 크고 균형 잡혀 있음", "몸 전체에 같은 방향의 근육선이 흐름"],
+          silhouetteNote: "반복된 훈련이 몸의 리듬이 된 생물",
+          organStructure: ["넓고 탄력 있는 추진 지느러미", "관절처럼 접혔다 펴지는 보조 지느러미", "균형을 잡는 꼬리축", "움직일 때마다 같은 간격으로 빛나는 리듬 발광기관"],
+          organStructureNote: "훈련이 몸의 자동 리듬이 된 상태",
+          texture: ["딥블루, 민트, 은은한 라임 발광", "반복된 움직임으로 생긴 유선형 결", "탄성 있고 부드러운 피부"],
+          textureNote: "빛이 박자처럼 일정하게 흐름",
+          weight: ["가볍지도 무겁지도 않은 균형형", "내부 밀도는 탄탄하지만 유연함", "힘보다 리듬과 지속성"],
+          weightNote: "반복을 기억하는 균형 구조"
+        },
+        featuresEN: {
+          silhouette: ["streamlined but not overly sharp", "form refined through repetitive motion", "large and well-balanced fins", "muscle lines running in the same direction across the body"],
+          organStructure: ["wide elastic propulsion fins", "auxiliary fins folding and unfolding like joints", "tail axis maintaining balance", "rhythmic luminous organ lighting at equal intervals during movement"],
+          texture: ["deep blue, mint, and subtle lime luminescence", "streamlined grain formed by repeated movement", "elastic and supple skin"],
+          weight: ["balanced neither light nor heavy", "dense but flexible internally", "rhythm and continuity over raw power"]
+        }
+      },
+      {
+        title: "언어 습득형",
+        quote: "낯선 언어가 내 입과 귀에 자연스럽게 붙었으면 좋겠다",
+        examples: ["외국어 회화", "발음이 자연스러워지기"],
+        features: {
+          silhouette: ["입 주변과 아가미가 섬세하게 발달한 생물", "소리 파동처럼 둥근 주름이 반복됨", "몸에서 얇은 음파 막이 퍼져나가는 구조", "전체적으로 가볍고 민감한 형태"],
+          silhouetteNote: "낯선 소리를 자기 호흡으로 바꾸는 생물",
+          organStructure: ["물속 진동을 받아들이는 귀 모양 아가미", "소리를 걸러내는 빗살형 촉수", "입 주변에 작은 발음막이 여러 겹", "말할 때마다 둥근 파동 발광이 퍼짐"],
+          organStructureNote: "듣고 말하는 감각으로 체화",
+          texture: ["조개 내부 같은 진주빛 질감", "연보라, 밝은 시안, 유백색", "소리가 지나갈 때 표면이 물결처럼 떨림", "투명도가 높고 가벼움"],
+          textureNote: "소리에 반응해 막이 미세하게 떨림",
+          weight: ["매우 가볍고 민감함", "내부에 빈 공간이 많아 울림통처럼 작동", "압축보다 공명에 가까움"],
+          weightNote: "낯선 소리를 몸 안에서 울리게 하는 과정"
+        },
+        featuresEN: {
+          silhouette: ["creature with delicately developed mouth and gill areas", "round wrinkles repeating like sound waves", "thin acoustic membrane spreading from the body", "overall light and sensitive form"],
+          organStructure: ["ear-shaped gills receiving underwater vibrations", "comb-type tentacles filtering sounds", "multiple small pronunciation membranes around the mouth", "round wave luminescence spreading with each vocalization"],
+          texture: ["pearl-like texture resembling the inside of a shell", "soft violet, bright cyan, milky white", "surface trembling like ripples when sound passes through", "high transparency and lightness"],
+          weight: ["very light and sensitive", "many hollow spaces inside functioning as a resonance chamber", "closer to resonance than compression"]
+        }
+      },
+      {
+        title: "습관 정착형",
+        quote: "좋은 습관이 자연스럽게 내 생활에 붙었으면 좋겠다",
+        examples: ["매일 조금씩 실천", "루틴 유지"],
+        features: {
+          silhouette: ["작은 생물들이 일정한 궤도로 몸 주위를 도는 형태", "본체는 단순하고 안정적인 타원형", "몸에 원형 고리나 반복 패턴이 있음", "산호 폴립과 작은 물고기 떼가 결합된 느낌"],
+          silhouetteNote: "반복이 생활의 궤도가 된 생물",
+          organStructure: ["하루 주기처럼 회전하는 발광 고리", "같은 경로를 따라 움직이는 작은 보조 촉수", "몸 안에 리듬을 저장하는 원형 코어", "외부 자극이 와도 원래 궤도로 돌아오는 균형기관"],
+          organStructureNote: "반복이 스스로 유지되는 소망",
+          texture: ["매끄러운 세라믹 표면", "민트, 라임, 연한 블루", "원형 발광 패턴이 규칙적으로 반복됨", "표면은 복잡하지 않고 정돈되어 있음"],
+          textureNote: "반복 궤도가 먼저 보이는 생물",
+          weight: ["중심부는 안정적이고 중간 밀도", "주변 고리는 가볍게 회전함", "전체적으로 균형 잡힌 무게감"],
+          weightNote: "계속 돌아오는 작은 구조"
+        },
+        featuresEN: {
+          silhouette: ["small organisms orbiting the body in fixed circuits", "simple stable oval for the main body", "circular rings or repeating patterns on the body", "feels like coral polyps combined with a small school of fish"],
+          organStructure: ["luminous rings rotating like a daily cycle", "small auxiliary tentacles following the same path", "circular core storing rhythm inside the body", "balancing organ returning to original orbit despite external disruptions"],
+          texture: ["smooth ceramic surface", "mint, lime, and soft blue", "circular luminous pattern repeating at regular intervals", "surface uncluttered and orderly"],
+          weight: ["stable center with mid-range density", "surrounding rings rotating lightly", "overall balanced weight"]
+        }
+      },
+      {
+        title: "기술 숙련형",
+        quote: "손에 익을 때까지 잘 다루고 싶다",
+        examples: ["프로그램/툴 능숙하게", "악기, 드로잉, 코딩 손에 익기"],
+        features: {
+          silhouette: ["여러 개의 섬세한 촉수가 손처럼 발달한 형태", "문어와 새우, 해마의 정교한 기관이 섞인 생물", "몸통은 작고 끝부분 기관이 매우 정밀함", "빠른 이동보다 세밀한 조작에 맞춰진 실루엣"],
+          silhouetteNote: "도구를 자기 몸처럼 다루고 싶은 소망",
+          organStructure: ["손가락처럼 갈라진 조작 촉수", "압력을 감지하는 미세 흡착기관", "정밀한 방향 조절 지느러미", "반복 사용된 기관 끝에 은은한 발광 흔적"],
+          organStructureNote: "손끝 감각으로 익는 기술",
+          texture: ["부드러운 문어 피부와 투명한 갑각질이 섞임", "청록, 은빛, 라임 발광", "촉수 끝은 매끈하고 닳아 있음", "몸통보다 기관 끝부분의 디테일이 많음"],
+          textureNote: "촉수 끝이 작은 빛 점처럼 정밀하게 움직임",
+          weight: ["몸통은 가볍고 작음", "촉수 끝에는 섬세한 밀도가 있음", "말단 기관에 무게감이 집중됨"],
+          weightNote: "반복으로 예민해진 손끝"
+        },
+        featuresEN: {
+          silhouette: ["multiple delicate tentacles developed like hands", "creature blending the precision organs of octopus, shrimp, and seahorse", "small compact body with highly precise terminal organs", "silhouette optimized for fine manipulation over fast movement"],
+          organStructure: ["finger-like branching manipulation tentacles", "micro suction organs sensing pressure", "precision directional control fins", "subtle luminous traces at tips of frequently used organs"],
+          texture: ["soft octopus skin mixed with transparent chitinous shell", "teal, silver, and lime luminescence", "tentacle tips smooth and worn", "more detail in terminal organs than the body"],
+          weight: ["light and small body", "delicate density concentrated at tentacle tips", "weight focused on the extremity organs"]
+        }
+      }
+    ],
+    "자유 소망": [
+      {
+        title: "장소 이탈형",
+        quote: "지금 있는 곳을 떠나 다른 곳으로 가고 싶다",
+        examples: ["여행", "유학", "이사"],
+        features: {
+          silhouette: ["길게 뻗은 유선형 몸체", "넓은 지느러미가 지도처럼 펼쳐진 형태", "꼬리는 아주 길고 이동 경로처럼 뒤로 흐름", "날치, 가오리, 심해 유영어가 섞인 형태"],
+          silhouetteNote: "먼 바다로 향하는 생물",
+          organStructure: ["넓게 펼쳐지는 항해 지느러미", "방향을 감지하는 긴 안테나 촉수", "몸 안쪽의 작은 나침반형 발광기관", "꼬리 끝에 이동 경로를 남기는 잔광 기관"],
+          organStructureNote: "어디로든 떠날 수 있는 방향 감각",
+          texture: ["얇고 매끄러운 피부", "하늘색, 연보라, 투명한 실버빛", "몸 표면에 바람결이나 물결 같은 긴 결", "이동할 때만 꼬리 쪽에 발광이 길게 남음"],
+          textureNote: "움직인 자리마다 항로 같은 빛이 남음",
+          weight: ["매우 가벼움", "내부 밀도 낮음", "중심이 한곳에 고정되지 않음"],
+          weightNote: "언제든 이동할 수 있는 가벼움"
+        },
+        featuresEN: {
+          silhouette: ["elongated streamlined body", "wide fins spread like a map", "extremely long tail flowing back like a travel route", "blending flying fish, ray, and deep-sea gliding fish"],
+          organStructure: ["wide navigational fins spreading broadly", "long antenna tentacles sensing direction", "small compass-type luminous organ inside the body", "afterglow organ at tail tip leaving a trail"],
+          texture: ["thin and smooth skin", "sky blue, soft violet, and transparent silver hues", "long grain on the body surface like wind or water currents", "elongated luminescence at the tail only during movement"],
+          weight: ["very light", "low internal density", "center not fixed in one place"]
+        }
+      },
+      {
+        title: "역할 탈피형",
+        quote: "남들이 정해준 역할에서 벗어나고 싶다",
+        examples: ["고정된 이미지 탈피", "'이래야 한다'는 기대에서 벗어나기"],
+        features: {
+          silhouette: ["몸 바깥에 낡은 껍질이 하나 더 씌워져 있음", "안쪽에는 더 가볍고 자유로운 생물이 비쳐 보임", "탈피 직전의 갑각류와 해파리 유체가 섞인 형태", "껍질 일부가 갈라져 열려 있음"],
+          silhouetteNote: "껍질을 벗고 빠져나가려는 생물",
+          organStructure: ["갈라지는 외피", "안쪽에서 새로 펼쳐지는 얇은 막 지느러미", "이름표처럼 붙어 있던 낡은 비늘 조각", "바깥 껍질을 밀어내는 내부 발광 코어"],
+          organStructureNote: "더 가벼운 자기 상태로 이동",
+          texture: ["바깥은 거친 갑각질, 회색빛 베이지", "안쪽은 투명한 젤리막, 연한 민트와 유백색", "껍질 틈 사이로 부드러운 빛이 새어 나옴", "외피와 내부 조직의 질감 차이가 뚜렷함"],
+          textureNote: "낡은 껍질보다 안쪽의 새 막이 더 밝음",
+          weight: ["바깥 껍질은 무겁고 딱딱함", "안쪽 생물은 아주 가볍고 부드러움", "벗겨지기 전까지는 답답한 압축감이 있음"],
+          weightNote: "껍질을 벗는 행위로 나타남"
+        },
+        featuresEN: {
+          silhouette: ["outer shell layered over the body", "lighter, freer creature visible inside", "blending pre-molt crustacean with jellyfish larval form", "part of the shell split open"],
+          organStructure: ["cracking outer shell", "thin membrane fins newly unfolding from inside", "old scale fragments clinging like name tags", "inner luminous core pushing outward against the shell"],
+          texture: ["rough chitinous exterior with grayish beige", "inner transparent jelly membrane with soft mint and milky white", "soft light leaking through the cracks", "strong contrast in texture between exterior and interior"],
+          weight: ["outer shell heavy and rigid", "inner creature extremely light and soft", "suffocating compressed feeling until the shell is shed"]
+        }
+      },
+      {
+        title: "시간 해방형",
+        quote: "쫓기지 않고 내 시간을 갖고 싶다",
+        examples: ["알람, 마감 없이 하루 보내기", "쉬어도 불안하지 않은 시간"],
+        features: {
+          silhouette: ["시계처럼 원형 고리를 가진 해파리형 생물", "고리가 완전히 닫혀 있지 않고 한쪽이 풀려 있음", "몸은 둥글게 부유하고 주변에 얇은 시간막이 느리게 회전함", "심해 해파리와 달팽이, 원형 산호가 섞인 형태"],
+          silhouetteNote: "시간의 고리에서 천천히 빠져나오는 생물",
+          organStructure: ["느리게 회전하는 원형 발광막", "물결 리듬을 감지하는 아가미", "몸을 멈춰도 가라앉지 않게 해주는 부유 주머니", "닫힌 고리를 풀어내는 얇은 촉수"],
+          organStructureNote: "자기 속도로 흐르고 싶은 소망",
+          texture: ["반투명한 젤리막", "흐린 블루, 라벤더, 유백색", "발광이 아주 느리게 번짐", "표면에 원형 물결 무늬가 있음"],
+          textureNote: "빛 고리가 천천히 풀리는 생물",
+          weight: ["무겁지 않지만 쉽게 흩어지지도 않음", "내부에 공기층 같은 빈 공간이 많음", "느리고 부드러운 부유감"],
+          weightNote: "나의 속도를 되찾는 상태"
+        },
+        featuresEN: {
+          silhouette: ["jellyfish-type creature with clock-like circular ring", "ring not fully closed with one side loosening", "body floating in a rounded form with thin time-membrane slowly rotating", "deep-sea jellyfish, snail, and circular coral fused"],
+          organStructure: ["slowly rotating circular luminous membrane", "gills sensing wave rhythms instead of alarm sounds", "buoyancy sac keeping the body afloat even when still", "thin tentacles unraveling the closed ring"],
+          texture: ["semi-transparent jelly membrane", "hazy blue, lavender, milky white", "luminescence spreading extremely slowly", "circular ripple patterns on the surface"],
+          weight: ["not heavy but not easily scattered", "many air-like hollow spaces inside", "slow and gentle buoyancy"]
+        }
+      },
+      {
+        title: "기억 해방형",
+        quote: "나를 붙잡는 기억에서 벗어나고 싶다",
+        examples: ["아픈 기억 놓기", "기억이 더 이상 나를 붙잡지 않게"],
+        features: {
+          silhouette: ["본체는 얇고 투명한 살파나 해파리처럼 가벼운 형태", "몸 주변에 작은 조개껍질·유리 조각·진주 알 같은 파편들", "이동할수록 파편들이 하나씩 떨어져 나감", "최종 형태는 거의 투명한 막과 작은 중심빛만 남음"],
+          silhouetteNote: "기억의 파편을 하나씩 흘려보내며 가벼워지는 생물",
+          organStructure: ["몸 표면에 붙은 조개비늘·유리 조각 같은 기억의 흔적", "움직일 때 기억 비늘을 물결처럼 천천히 밀어내는 투명한 막", "떨어져 나간 기억 조각과 잠시 이어지는 가는 촉수"],
+          organStructureNote: "흘려보내는 구조",
+          texture: ["본체는 투명한 젤리막", "기억 비늘은 탁한 회색, 바랜 베이지, 흐린 분홍, 세피아빛", "오래 붙어 있던 조각일수록 거칠고 불투명함", "떨어진 조각은 점점 투명해지고 빛을 잃음"],
+          textureNote: "기억 조각들이 본체보다 더 무겁고 어둡게 보임",
+          weight: ["처음에는 기억 비늘 때문에 몸이 아래로 처짐", "기억 조각이 떨어질수록 위로 떠오름", "마지막에는 거의 무중력처럼 흐름에 맡겨짐"],
+          weightNote: "감정의 무게를 덜어내는 과정"
+        },
+        featuresEN: {
+          silhouette: ["main body light and transparent like a salp or jellyfish", "small shell fragments, glass shards, and pearl-like debris surrounding the body", "fragments detaching one by one as it moves", "final form retaining only a near-transparent membrane and small central light"],
+          organStructure: ["shell-scale and glass-shard-like memory traces attached to the body surface", "transparent membrane slowly pushing memory scales away like a wave when moving", "thin tentacles briefly connecting to released memory fragments"],
+          texture: ["main body transparent jelly membrane", "memory scales in clouded gray, faded beige, hazy pink, and sepia", "older attached fragments rougher and more opaque", "detached fragments growing more transparent and losing their light"],
+          weight: ["body pulled downward initially by memory scales", "rising upward as fragments are released", "finally surrendering to the current in near-weightlessness"]
+        }
+      }
+    ],
+    "인정 소망": [
+      {
+        title: "주목 발광형",
+        quote: "사람들 사이에서 눈에 띄고 싶다",
+        examples: ["SNS, 전시, 오디션에서 시선 끌기"],
+        features: {
+          silhouette: ["멀리서도 보이는 과장된 발광 지느러미", "머리와 등 쪽에 크고 넓은 장식막이 펼쳐짐", "공작어, 심해 발광어, 베타피시가 섞인 형태", "몸 자체보다 주변으로 퍼지는 빛의 윤곽이 더 큼"],
+          silhouetteNote: "어두운 수조 안에서 가장 먼저 시선을 붙잡는 생물",
+          organStructure: ["등 전체에 펼쳐지는 스포트라이트 지느러미", "눈 주변에 빛을 반사하는 얇은 장식막", "몸을 흔들 때마다 강하게 켜지는 발광선", "주변 반응이 있을 때 더 크게 펼쳐지는 꼬리막"],
+          organStructureNote: "배경에 묻히지 않고 발견되길 바라는 소망",
+          texture: ["네온 마젠타, 전기 블루, 라임 옐로우, 선명한 퍼플", "피부는 매끄럽고 반사광이 강함", "지느러미 끝은 얇은 필름처럼 투명하지만 색은 강함", "발광 부위는 선명하고 인공적인 빛"],
+          textureNote: "움직이지 않아도 색 번짐이 생겨 존재감을 만듦",
+          weight: ["몸통은 가볍고 얇음", "장식 지느러미가 커서 시각적 부피가 큼", "실제 밀도보다 존재감이 훨씬 무겁게 느껴짐"],
+          weightNote: "시각적 존재감으로 자신을 확장"
+        },
+        featuresEN: {
+          silhouette: ["exaggerated luminous fins visible from afar", "large wide display membrane spreading from the head and back", "peacock fish, deep-sea anglerfish, and betta fish fused", "the light outline surrounding the body larger than the body itself"],
+          organStructure: ["spotlight fins spread across the entire back", "thin decorative membrane around the eyes reflecting light", "luminous lines flaring strongly with each body movement", "tail membrane expanding further when surroundings react"],
+          texture: ["neon magenta, electric blue, lime yellow, vivid purple", "smooth skin with strong reflective sheen", "fin tips transparent like thin film but intensely colored", "luminous areas with sharp artificial-looking light"],
+          weight: ["body light and thin", "ornamental fins large creating visual volume", "presence felt far heavier than actual density"]
+        }
+      },
+      {
+        title: "칭찬 흡수형",
+        quote: "내가 잘했다는 말을 듣고 싶다",
+        examples: ["노력한 결과 칭찬받기", "'잘했다'는 말로 힘을 얻기"],
+        features: {
+          silhouette: ["둥글고 부드러운 몸체", "몸 표면에 작은 흡수판들이 꽃잎을 흡수하고 있음", "말미잘, 빨판 문어, 해파리의 감각막이 섞인 형태", "공격적으로 빛나는 게 아니라 외부의 반응을 받아들이는 형태"],
+          silhouetteNote: "칭찬의 신호를 먹고 빛나는 생물",
+          organStructure: ["몸 표면의 칭찬 흡수판", "소리와 반응을 저장하는 작은 발광낭", "칭찬을 받을 때마다 천천히 부풀어 오르는 막", "표면 전체가 반응을 받아들이는 기관처럼 작동"],
+          organStructureNote: "타인의 관심을 흡수하는 기관",
+          texture: ["피치 핑크, 따뜻한 코랄, 크림 옐로우, 부드러운 오렌지", "젤리처럼 말랑하고 촉촉한 표면", "칭찬이 저장된 부분은 꿀처럼 따뜻한 빛", "반투명하지만 내부가 따뜻하게 차오르는 느낌"],
+          textureNote: "반응을 받을수록 발광낭들이 하나씩 켜짐",
+          weight: ["처음엔 가볍고 비어 있음", "칭찬이 쌓일수록 중심이 따뜻하게 차오름", "단단한 무게보다 풍선처럼 부풀어 오르는 밀도감"],
+          weightNote: "인정이 에너지이자 영양분"
+        },
+        featuresEN: {
+          silhouette: ["round and soft body", "small absorption pads on the surface drawing in petal-like signals", "anemone, sucker octopus, and jellyfish sensory membrane blended", "form that receives rather than aggressively radiates"],
+          organStructure: ["praise-absorption pads across the body surface", "small luminous sacs storing incoming sounds and reactions", "membrane slowly inflating with each received compliment", "entire surface functioning as a reception organ"],
+          texture: ["peach pink, warm coral, cream yellow, and soft orange", "jelly-soft and moist surface", "areas storing praise glowing with honey-warm light", "semi-transparent interior warmly filling from within"],
+          weight: ["initially light and hollow", "center warmly filling as praise accumulates", "less solid weight, more balloon-like swelling density"]
+        }
+      },
+      {
+        title: "영향력 확산형",
+        quote: "내 말과 행동이 사람들에게 퍼졌으면 좋겠다",
+        examples: ["콘텐츠가 공유되기", "내 생각이 영향을 주기"],
+        features: {
+          silhouette: ["중심 생물에서 얇은 빛 입자들이 주변으로 퍼지는 형태", "몸보다 주변에 흩어진 발광 포자가 더 인상적임", "산호 산란, 해파리, 플랑크톤 군집이 섞인 생물", "고정된 덩어리보다 확산되는 구조"],
+          silhouetteNote: "자신의 신호를 바다 전체에 퍼뜨리는 생물",
+          organStructure: ["메시지 포자를 방출하는 얇은 분출막", "신호가 멀리 갈수록 색이 변하는 발광 입자", "중심에 작지만 강한 송출 코어", "주변 개체가 반응하면 다시 빛이 돌아오는 순환 촉수"],
+          organStructureNote: "타인에게 닿고 반응으로 돌아오길 바라는 소망",
+          texture: ["중심부는 짙은 바이올렛, 코발트 블루, 블랙펄", "퍼지는 포자는 네온 민트, 골드, 핑크, 일렉트릭 블루", "몸 표면은 반투명 젤리와 미세한 입자 질감", "빛이 가루처럼 흩어짐"],
+          textureNote: "발광 입자들이 퍼지고 다시 반짝임으로 돌아옴",
+          weight: ["중심부는 작지만 압축감 있음", "퍼지는 입자는 거의 무게가 없음", "몸보다 영향의 범위가 더 크게 느껴짐"],
+          weightNote: "신호가 퍼지고 되돌아오는 파장"
+        },
+        featuresEN: {
+          silhouette: ["thin light particles spreading outward from the central creature", "luminous spores scattered around more striking than the body itself", "coral spawning, jellyfish, and plankton colony blended", "diffusing structure rather than a fixed mass"],
+          organStructure: ["thin ejection membrane releasing message spores", "luminous particles changing color as signal travels farther", "small but powerful transmission core at the center", "circulating tentacles receiving light back when nearby creatures respond"],
+          texture: ["center in deep violet, cobalt blue, and black pearl", "spreading spores in neon mint, gold, pink, and electric blue", "body surface semi-transparent jelly with fine particle texture", "light scattering like powder"],
+          weight: ["center small but compressed", "spreading particles nearly weightless", "range of influence felt far larger than the body itself"]
+        }
+      }
+    ]
+  },
+  method: {
+    "신뢰형": [
+      {
+        title: "그냥하기 (신속형)",
+        quote: "결과가 바로 안 보여도 계속 해보기",
+        examples: ["꾸준히 지원하기", "매일 작업 올리기", "계속 연습하기"],
+        features: {
+          movement: ["일정한 속도", "리듬감 있는 반복 유영", "움직이면서 조류를 잡아감", "짧은 출발 동작이 반복"],
+          movementNote: "방향이 선명하지 않아도 계속 움직임",
+          collectivity: ["서로 멀리 있지만 같은 흐름 공유", "느슨한 군집"],
+          collectivityNote: "가까이 붙어 있지 않아도 같은 방향",
+          evolutionState: ["노화형", "움직이고 나서야 몸의 방향과 리듬이 잡히는 초기 구동형 진화"],
+          evolutionStateNote: "시작해야만 몸이 만들어지는 상태"
+        },
+        featuresEN: {
+          movement: ["constant pace", "rhythmic repetitive swimming", "catching the current through movement", "short launch motions repeating"],
+          collectivity: ["far apart but sharing the same current", "loose formation"],
+          evolutionState: ["accumulative type", "early-activation evolution where direction and rhythm form only through movement"]
+        }
+      },
+      {
+        title: "때를 기다리기",
+        quote: "억지로 밀어붙이지 않고 흐름을 기다림",
+        examples: ["기회가 올 때까지 준비", "조급함 억제"],
+        features: {
+          movement: ["물 흐름을 따라 느린 부유", "조류의 방향이 바뀌는 순간에만 서서히 몸을 움직임", "최소 에너지 사용"],
+          movementNote: "조류가 바뀌길 기다리는 상태",
+          collectivity: ["산호 군락처럼 한 수역에 오래 머무는 정착형 군집", "함께 기다리는 조용한 군락"],
+          collectivityNote: "이동형이 아닌 정착형 공생",
+          evolutionState: ["축적형 탈피", "오랜 시간 층이 쌓임", "바깥쪽은 조용하지만 안쪽에서는 발광기관이 성숙"],
+          evolutionStateNote: "표면은 조용하지만 내부는 준비되어가는 상태"
+        },
+        featuresEN: {
+          movement: ["slow drifting with the water flow", "body moves gradually only when the current shifts direction", "minimal energy expenditure"],
+          collectivity: ["settled colony dwelling long in one zone like a coral reef", "quiet cluster waiting together"],
+          evolutionState: ["accumulated molt type", "layers building over long time", "outer surface quiet while luminous organs mature inside"]
+        }
+      }
+    ],
+    "탐험형": [
+      {
+        title: "낯선 환경 진입형",
+        quote: "계획에 없던 단서나 우연한 자극을 따라가는 방식",
+        examples: ["다른 톤의 방법 시도", "대화에서 나온 키워드로 프로젝트 시작"],
+        features: {
+          movement: ["정해진 경로보다 작은 빛, 소리, 진동에 반응함", "우연한 신호가 생기면 갑자기 방향을 틀어 접근함", "신호 주변을 짧게 맴돌며 가능성을 확인함", "반응이 약하면 오래 머물지 않고 다시 탐색함"],
+          movementNote: "예정된 경로가 아니라 새로운 신호에 반응",
+          collectivity: ["기존 군집을 떠나 낯선 군집 주변을 맴돈다", "완전히 합류하지 않고 바깥에서 관찰하며 적응 가능성을 확인"],
+          collectivityNote: "소속보다 탐색에 가까운 군집성",
+          evolutionState: ["경계 감지형", "몸 전체가 변태하지는 않음", "아가미, 촉수, 눈 주변 감각기관이 먼저 발달함"],
+          evolutionStateNote: "감각 중심 상태"
+        },
+        featuresEN: {
+          movement: ["responds to small lights, sounds, and vibrations over set paths", "suddenly changes direction toward unexpected signals", "briefly circles around signals to assess possibility", "moves on without lingering when reaction is weak"],
+          collectivity: ["leaves current colony to orbit around unfamiliar ones", "observes from the outside without fully joining to check compatibility"],
+          evolutionState: ["boundary-sensing type", "body does not fully metamorphose", "sensory organs near gills, tentacles, and eyes develop first"]
+        }
+      },
+      {
+        title: "체험 샘플링형",
+        quote: "일단 작게 해보면서 나에게 맞는지 몸으로 확인하는 방식",
+        examples: ["원데이 클래스", "무료 강의", "앱 체험"],
+        features: {
+          movement: ["얕은 수면 가까이를 빠르게 스치듯 이동함", "깊게 잠수하지 않고 여러 지점에 짧게 닿았다가 빠짐", "한곳에 오래 머물지 않고 반응만 확인 후 다음 위치로", "궤적은 짧은 곡선들이 여러 개 흩어진 형태"],
+          movementNote: "표면에서 여러 지점을 빠르게 확인",
+          collectivity: ["고정된 무리에 들어가지 않음", "여러 군집의 가장자리만 살짝 지나감", "소속보다 접촉에 가까운 군집성"],
+          collectivityNote: "어떤 무리에도 완전히 속하지 않은 채",
+          evolutionState: ["개방 유체형", "몸이 아직 굳지 않고 말랑하게 열려 있음", "닿은 환경의 색이 표면에 잠깐 스며들지만 오래 남지 않음", "모든 방향으로 변할 수 있음"],
+          evolutionStateNote: "어느 방향으로든 열려 있는 미결정 상태"
+        },
+        featuresEN: {
+          movement: ["skimming quickly near the shallow surface", "briefly touching multiple points without diving deep", "confirming response then moving to the next point", "trajectory left as scattered short curved lines"],
+          collectivity: ["does not enter any fixed group", "grazes only the outer edges of multiple colonies", "group behavior closer to contact than belonging"],
+          evolutionState: ["open fluid type", "body not yet hardened and softly open", "color of touched environment briefly seeps into surface but does not last", "capable of changing in any direction"]
+        }
+      },
+      {
+        title: "비교 테스트형",
+        quote: "여러 방식을 같은 조건에서 비교해보고 맞는 쪽을 찾는 방식",
+        examples: ["A와 B를 비교하면서 판단", "아침 운동과 저녁 운동 비교"],
+        features: {
+          movement: ["두세 개의 경로를 번갈아 왕복함", "같은 거리와 조건에서 여러 방향을 시험함", "이동 후 다시 원점으로 돌아와 반응을 비교하듯 멈춤", "반응이 좋은 경로 쪽으로 점점 유영 빈도가 늘어남"],
+          movementNote: "여러 경로를 균등하게 오가며 비교",
+          collectivity: ["작은 실험군처럼 움직임", "각 개체가 서로 다른 경로를 맡아 이동함", "돌아온 뒤 발광 패턴으로 안정적인 조류를 공유함", "군집 전체가 하나의 비교 장치처럼 작동함"],
+          collectivityNote: "서로 다른 역할을 맡아 데이터를 모으는 군집",
+          evolutionState: ["분기 유체형", "몸 옆에서 여러 갈래의 얇은 지느러미가 생김", "각 지느러미가 서로 다른 방향의 조류를 감지함", "반응이 좋은 쪽의 지느러미만 더 선명해짐"],
+          evolutionStateNote: "선택된 방향만 발달하는 상태"
+        },
+        featuresEN: {
+          movement: ["alternating back and forth between two or three paths", "testing multiple directions under equal distance and conditions", "stopping after each return to compare reactions", "swimming frequency gradually increasing toward better-responding path"],
+          collectivity: ["moves like a small experimental group", "each organism takes a different path", "after returning shares stable current data through luminous patterns", "entire colony functioning as one comparison apparatus"],
+          evolutionState: ["branching fluid type", "multiple thin fins growing from the sides", "each fin sensing different current directions", "only fins toward better-responding direction become more defined"]
+        }
+      }
+    ],
+    "축적형": [
+      {
+        title: "기록 축적형",
+        quote: "흩어지는 경험을 기록으로 남겨 소망의 형태를 선명하게 만드는 방식",
+        examples: ["하루 루틴 체크리스트", "독서·여행 기록", "블로그 일기"],
+        features: {
+          movement: ["같은 지점을 지나갈 때마다 얇은 흔적을 남김", "짧은 거리 안에서 반복적으로 왕복함", "지나간 경로가 점점 선명한 선으로 굳어짐", "움직임보다 남겨진 궤적이 더 강하게 보임"],
+          movementNote: "이동보다 기록이 더 뚜렷하게 남는 상태",
+          collectivity: ["단독 개체이지만 자신이 남긴 흔적들이 작은 군집처럼 쌓임", "기록된 빛 조각들이 몸 주변을 따라다님", "지나간 시간의 조각들이 모인 아카이브처럼 보임"],
+          collectivityNote: "자기 기록이 군집이 된 상태",
+          evolutionState: ["층위 기록형", "몸 표면에 얇은 비늘층이 생김", "하루하루의 기록이 투명한 막처럼 겹겹이 쌓임", "오래된 기록일수록 몸 안쪽으로, 최근 기록은 바깥쪽에서 빛남"],
+          evolutionStateNote: "시간이 몸의 층이 되는 상태"
+        },
+        featuresEN: {
+          movement: ["leaving thin traces each time it passes the same point", "repeatedly going back and forth within short distances", "past routes gradually solidifying into clear lines", "the remaining trajectory more visible than the movement itself"],
+          collectivity: ["solitary but its own traces accumulating like a small colony around it", "recorded light fragments following the body", "appears like an archive of time-past gathered together"],
+          evolutionState: ["layer-recording type", "thin scale-layers forming on the body surface", "each day's record layering like transparent membranes", "older records moving inward, recent records glowing on the outer surface"]
+        }
+      },
+      {
+        title: "반복 훈련형",
+        quote: "같은 행동을 반복해 몸과 감각에 소망을 새기는 방식",
+        examples: ["매일 같은 시간에 단어 외우기", "같은 루틴 수행"],
+        features: {
+          movement: ["같은 궤도를 일정한 간격으로 계속 돈다", "처음에는 흔들리지만 반복할수록 유영선이 매끄러워짐", "속도는 빠르지 않지만 박자가 일정"],
+          movementNote: "속도보다 박자가 안정되는 상태",
+          collectivity: ["같은 리듬을 가진 개체들이 나란히 움직임", "반복되는 박자를 공유함", "군집 전체가 하나의 훈련장처럼 일정한 패턴을 만든다", "흐트러져도 다시 같은 간격으로 돌아옴"],
+          collectivityNote: "같은 리듬을 공유하는 훈련 군집",
+          evolutionState: ["근육 각인형", "지느러미와 꼬리 근육이 반복 움직임에 맞춰 두꺼워짐", "많이 반복한 경로 쪽 기관이 더 단단하고 매끄럽게 발달함", "몸이 기억하는 방향으로 자연스럽게 움직이는 상태"],
+          evolutionStateNote: "의식하지 않아도 몸이 반복을 기억하는 상태"
+        },
+        featuresEN: {
+          movement: ["continuously circling the same orbit at regular intervals", "initially unsteady but swimming line smoothing with repetition", "not fast but with a steady beat"],
+          collectivity: ["organisms sharing the same rhythm moving side by side", "sharing a repeating beat", "entire colony forming a consistent training-ground pattern", "returning to equal spacing even after disruption"],
+          evolutionState: ["muscle-imprinting type", "fin and tail muscles thickening to match repetitive movement", "organs on heavily-repeated paths developing more solid and smooth", "body moving naturally in the direction it has memorized"]
+        }
+      },
+      {
+        title: "저장 비축형",
+        quote: "당장 쓰지 않더라도 필요한 자원을 미리 모아두는 방식",
+        examples: ["매달 저축", "공부 자료, 링크 정리해두기"],
+        features: {
+          movement: ["필요한 자원이 있는 지점을 반복 방문함", "입자나 빛 조각을 모아 몸 안쪽 주머니에 저장함", "이동은 짧고 목적성이 강함", "저장량이 늘어날수록 움직임은 느려지지만 안정감이 커짐"],
+          movementNote: "특정 지점을 반복 방문해 자원을 축적",
+          collectivity: ["각자 다른 자원을 모아 군락 내부에 저장함", "같은 저장 구역을 중심으로 느슨하게 연결됨", "군집은 이동형보다 둥지형에 가까움"],
+          collectivityNote: "저장 공간을 중심으로 연결된 군집",
+          evolutionState: ["비축낭 발달형", "몸 안쪽에 투명한 저장 주머니가 발달함", "저장된 자원이 빛나는 알갱이처럼 보임"],
+          evolutionStateNote: "내부에 점점 차오르는 저장 구조"
+        },
+        featuresEN: {
+          movement: ["repeatedly visiting points where needed resources exist", "collecting particles and light fragments into inner pouches", "short purposeful movements", "movement slowing but stability increasing as stored amount grows"],
+          collectivity: ["each storing different resources into the colony interior", "loosely connected around a shared storage zone", "colony closer to a nest type than a migrating group"],
+          evolutionState: ["storage pouch development type", "transparent storage sacs developing inside the body", "stored resources visible like glowing granules"]
+        }
+      }
+    ],
+    "회복형": [
+      {
+        title: "느린 재시작형",
+        quote: "자극이 많은 환경에서 잠시 벗어나 조용한 곳에서 에너지를 회복하는 방식",
+        examples: ["SNS, 알림을 줄이고 조용한 환경 만들기", "온전히 자신에게 집중하기"],
+        features: {
+          movement: ["깊은 곳에서 서서히 떠오르며 짧은 유영을 시작함", "한 번에 멀리 가지 않고 가까운 지점까지만 움직였다가 다시 쉼", "움직임 사이에 충분한 정지 시간이 있음", "짧은 유영이 반복되면서 점점 이동 범위가 넓어짐"],
+          movementNote: "짧은 유영과 충분한 정지를 반복",
+          collectivity: ["가까운 개체 한두 마리와 약한 신호만 주고받음", "주변 군집은 이 생물을 밀어붙이지 않고 돌아올 공간을 열어둠"],
+          collectivityNote: "소수의 약한 신호만 받아들이는 상태",
+          evolutionState: ["재점화 유체형", "몸은 아직 단단하지 않지만 다시 움직일 수 있는 최소 기관이 활성화됨", "외부 형태보다 내부 리듬이 먼저 회복되는 단계"],
+          evolutionStateNote: "내부 리듬부터 되살아나는 상태"
+        },
+        featuresEN: {
+          movement: ["rising slowly from depth and beginning short swims", "moving only to nearby points then resting again", "sufficient stillness between each movement", "gradually expanding range as short swims repeat"],
+          collectivity: ["exchanging only faint signals with one or two nearby organisms", "surrounding colony leaves space open for return without pressuring"],
+          evolutionState: ["re-ignition fluid type", "body not yet solid but minimum organs to move again are activated", "internal rhythm recovering before external form"]
+        }
+      },
+      {
+        title: "속도 조절형",
+        quote: "이전처럼 무리하지 않고 지속 가능한 속도로 소망을 다시 맞추는 방식",
+        examples: ["극단적 식단 대신 유지 가능한 방식으로", "운동 강도를 낮추고 회복일 포함"],
+        features: {
+          movement: ["빠르게 헤엄치려 할 때 몸이 스스로 속도를 낮춤", "일정 거리마다 멈춰 호흡을 고르는 정지 구간이 있음", "직선으로 밀고 나가기보다 완만한 곡선으로 에너지를 분산함", "속도가 느려도 멈추지 않고 회복 가능한 리듬을 유지함"],
+          movementNote: "멈추지는 않되 속도를 스스로 조절",
+          collectivity: ["너무 밀도 높은 군집에 들어가지 않음", "에너지가 맞는 개체들과만 느슨하게 이동함", "군집 전체가 빠르게 움직이면 뒤쪽으로 빠져 자기 속도를 유지함", "무리의 속도에 휩쓸리지 않는 거리감이 중요함"],
+          collectivityNote: "군집에 속하되 군집 속도를 따라가지 않음",
+          evolutionState: ["완충막 조절형", "몸은 아직 단단하지 않지만 다시 움직일 수 있는 최소 기관이 활성화됨", "외부 형태보다 내부 리듬이 먼저 회복되는 단계"],
+          evolutionStateNote: "속도 조절 능력 자체가 진화한 상태"
+        },
+        featuresEN: {
+          movement: ["body self-regulates speed when attempting to swim too fast", "pausing at intervals to steady breathing", "distributing energy through gentle curves rather than pushing straight lines", "maintaining a recoverable rhythm without stopping even when slow"],
+          collectivity: ["does not enter overly dense groups", "moves loosely only with organisms matching its energy level", "drops to the back when the group accelerates to maintain its own pace", "distance that keeps it from being swept by the group's pace is important"],
+          evolutionState: ["buffer membrane adjustment type", "body not yet solid but minimum organs to move are activated", "internal rhythm recovering before external form"]
+        }
+      },
+      {
+        title: "보호막 재생형",
+        quote: "소망을 다시 다치지 않게 지키기 위한 경계를 새로 만드는 방식",
+        examples: ["무리한 부탁을 거절하기", "내 시간을 지키기 시작"],
+        features: {
+          movement: ["외부 자극이 강한 구역에서는 몸을 말아 보호 자세를 취함", "위험한 흐름을 감지하면 바로 깊이 들어가지 않고 우회함", "전진보다 경계 감지가 먼저 작동함", "움직임은 조심스럽지만 회피적이기보다 선별적임"],
+          movementNote: "피하는 것이 아니라 선별하는 상태",
+          collectivity: ["안전한 신호를 주는 군집과만 연결됨", "침범이 강한 개체가 가까워지면 보호막이 밝아지며 거리를 만듦", "서로를 감싸되 흡수하지 않는 보호형 공생"],
+          collectivityNote: "열려 있지만 경계가 분명한 군집",
+          evolutionState: ["재생 보호막형", "몸 표면에 새롭고 투명한 막이 자람", "단단한 갑옷이 아니라 외부 자극을 부드럽게 걸러주는 반투명층", "앞으로의 소망을 지키는 새 경계가 됨"],
+          evolutionStateNote: "갑옷이 아닌 필터로 기능하는 새 경계"
+        },
+        featuresEN: {
+          movement: ["curling into a protective posture in zones with strong external stimuli", "detecting dangerous currents and routing around rather than diving in", "boundary sensing activating before forward movement", "movements cautious but selective rather than avoidant"],
+          collectivity: ["connects only with colonies sending safe signals", "protective membrane brightens creating distance when an encroaching organism approaches", "protective symbiosis that wraps without absorbing"],
+          evolutionState: ["regenerative protective membrane type", "new transparent membrane growing on the body surface", "not a hard shell but a semi-transparent layer softly filtering external stimuli", "becoming a new boundary protecting future wishes"]
+        }
+      }
+    ],
+    "공존형": [
+      {
+        title: "함께 루틴형",
+        quote: "혼자 하면 흐트러지는 소망을 함께 유지하는 방식",
+        examples: ["친구와 같이 헬스장 등록", "독서 모임 참여"],
+        features: {
+          movement: ["혼자 직선으로 나아가기보다 옆 개체와 속도를 맞춰 나란히 유영함", "한 개체가 느려지면 전체 속도가 살짝 낮아지고 다시 맞춰지면 함께 앞으로", "움직임은 빠르지 않지만 끊기지 않고 일정한 박자로 이어짐"],
+          movementNote: "함께의 박자로 움직이는 상태",
+          collectivity: ["느슨하지만 반복적으로 만나는 군집", "일정 거리 안에서 서로의 위치를 확인함", "같은 시간에 같은 흐름을 탄다는 동조성", "루틴을 공유하는 생활 무리"],
+          collectivityNote: "반복적인 동조로 유지되는 군집",
+          evolutionState: ["동조 리듬형", "몸 옆면에 주변 개체의 속도를 감지하는 얇은 측선 기관이 발달함", "발광기관은 혼자 강하게 빛나기보다 옆 개체의 빛과 박자를 맞춤"],
+          evolutionStateNote: "함께일 때 발광이 더 안정적인 상태"
+        },
+        featuresEN: {
+          movement: ["swimming side by side matching the neighboring organism's speed rather than going straight alone", "whole group slowing slightly when one slows, then moving forward together when re-synced", "not fast but continuing without break in a steady beat"],
+          collectivity: ["loose but repeatedly gathering colony", "checking each other's position within a certain distance", "synchronization of riding the same current at the same time", "a living group sharing a routine"],
+          evolutionState: ["synchronizing rhythm type", "thin lateral-line organ sensing neighboring speed developing on body sides", "luminous organ syncing in beat with neighboring light rather than shining alone strongly"]
+        }
+      },
+      {
+        title: "역할 분담형",
+        quote: "각자 잘하는 역할을 나누어 혼자서는 유지하기 어려운 소망을 함께 굴리는 방식",
+        examples: ["자취방 역할 분담", "팀 프로젝트 역할 나누기"],
+        features: {
+          movement: ["모든 개체가 같은 방향으로만 움직이지 않고 각자 다른 위치에서 기능적으로 움직임", "어떤 개체는 앞에서 길을 열고, 어떤 개체는 옆에서 보호하고, 어떤 개체는 뒤에서 흐름을 안정시킴", "이동 경로는 하나의 직선이 아니라 서로 맞물린 톱니처럼 순환", "개체들이 역할을 바꿀 때 군집 전체의 형태도 부드럽게 재배열됨"],
+          movementNote: "각자 다른 위치에서 다른 역할을 수행",
+          collectivity: ["강한 공생군을 이룸", "개체들이 서로 다른 기관처럼 연결되어 하나의 생물체 같은 군집 구조를 만듦"],
+          collectivityNote: "독립적이면서도 한 생물체처럼 연결된 군집",
+          evolutionState: ["분업 공생형", "각 개체의 기관이 서로 다르게 발달함", "한 개체는 감각기관, 한 개체는 보호막, 한 개체는 발광기관이 더 강함", "모였을 때 하나의 완성된 기관계처럼 작동함"],
+          evolutionStateNote: "혼자일 때는 불완전하지만 모이면 완전한 상태"
+        },
+        featuresEN: {
+          movement: ["organisms not all moving in the same direction but functionally moving in different positions", "some opening paths ahead, some protecting from the side, some stabilizing the flow from behind", "movement paths not a single straight line but circulating like interlocking gears", "entire colony gently rearranging when roles are exchanged"],
+          collectivity: ["forms a strong symbiotic cluster", "organisms connected like different organs, creating a colony that functions as a single organism"],
+          evolutionState: ["division-of-labor symbiosis type", "each organism's organs develop differently", "one has stronger sensory organs, another stronger protective membrane, another stronger luminous organ", "when gathered they function like one complete organ system"]
+        }
+      },
+      {
+        title: "환경 적응형",
+        quote: "나만 바꾸는 것이 아니라 주변 환경과 맞춰가며 소망을 유지하는 방식",
+        examples: ["책상, 조명, 앱 차단, 타이머 세팅"],
+        features: {
+          movement: ["조류가 강한 곳에서는 몸을 낮추고 안정된 곳에서는 넓게 펼쳐짐", "생물이 움직이면서 주변 산호나 해초의 방향도 조금씩 정돈됨"],
+          movementNote: "환경의 리듬에 맞춰 몸의 자세를 조정",
+          collectivity: ["생물끼리의 군집보다 서식지와의 공생이 강함", "산호, 해초, 미세 발광체 같은 주변 요소와 연결되어 안정된 생활권을 만듦", "생물-환경 복합체에 가까움"],
+          collectivityNote: "환경 자체와 공생하는 상태",
+          evolutionState: ["서식지 공생형", "몸 일부가 주변 산호나 해초와 연결되는 흡착 기능", "발광기관은 주변 환경의 리듬에 맞춰 밝기가 조절"],
+          evolutionStateNote: "환경과 동기화되어가는 상태"
+        },
+        featuresEN: {
+          movement: ["lowering the body in strong currents and spreading wide in stable zones", "nearby coral and seaweed direction gradually aligning as the creature moves"],
+          collectivity: ["symbiosis with habitat stronger than with fellow organisms", "connected to surrounding coral, seaweed, and micro-luminescent elements forming a stable living zone", "closer to a creature-environment complex than a colony"],
+          evolutionState: ["habitat symbiosis type", "part of the body developing adhesion function connecting to nearby coral or seaweed", "luminous organ adjusting brightness in sync with surrounding environment's rhythm"]
+        }
+      }
+    ],
+    "몰입형": [
+      {
+        title: "심해 잠수형",
+        quote: "하나의 목표 안으로 깊게 들어가 외부 세계와 거리를 두고 집중하는 방식",
+        examples: ["몇 달간 하나의 과목에 집중", "기술을 집중적으로 연습"],
+        features: {
+          movement: ["표층을 넓게 돌아다니지 않고 한 지점에서 수직으로 깊게 내려감", "내려갈수록 움직임은 느려지지만 방향은 흔들리지 않음", "한 번 들어간 수역에서 오래 머물며 작은 움직임만 반복함"],
+          movementNote: "넓이가 아닌 깊이로 가는 상태",
+          collectivity: ["거의 단독 개체에 가까움", "큰 무리와 떨어져 깊은 수역에서 혼자 체류함", "외부 신호는 아주 약하게만 받음"],
+          collectivityNote: "깊이 집중하기 위한 분리",
+          evolutionState: ["심해 집중형", "눈보다 압력 감지기관과 내부 발광기관이 발달함", "깊이에 오래 머물수록 몸 안쪽의 빛이 더 짙고 선명해짐"],
+          evolutionStateNote: "내부 발광이 강해지는 상태"
+        },
+        featuresEN: {
+          movement: ["diving vertically deep from a single point rather than roaming the surface broadly", "movement slowing as depth increases but direction never wavering", "remaining long in one zone repeating only small movements"],
+          collectivity: ["nearly solitary organism", "staying alone in deep zones away from large groups", "receiving only the faintest external signals"],
+          evolutionState: ["deep-sea concentration type", "pressure-sensing organs and internal luminous organs developing stronger than eyes", "inner light becoming denser and more vivid the longer it stays in depth"]
+        }
+      },
+      {
+        title: "내면 압축형",
+        quote: "흩어진 생각과 에너지를 하나의 내부 밀도로 압축하는 방식",
+        examples: ["메모를 모아 핵심 문장 하나로 압축"],
+        features: {
+          movement: ["바깥으로 퍼지던 움직임이 점점 안쪽으로 말려 들어감", "유영 범위가 줄어들고 몸의 중심부가 짙게 빛남", "외부 이동보다 내부 맥박과 수축이 중심"],
+          movementNote: "퍼지는 것이 아니라 중심으로 압축",
+          collectivity: ["군집과의 연결을 잠시 약하게 줄임", "자신의 내부 신호를 정리하는 시간", "주변 개체들은 일정 거리를 두고 이 생물의 압축 상태를 방해하지 않음"],
+          collectivityNote: "내부를 정리하기 위해 물러난 상태",
+          evolutionState: ["핵 응축형", "몸 중심에 작은 빛의 코어가 생김", "흩어진 발광점들이 중심으로 모이며 하나의 밀도 높은 기관을 이룸"],
+          evolutionStateNote: "흩어진 에너지가 한 점으로 모이는 상태"
+        },
+        featuresEN: {
+          movement: ["outward-spreading motion gradually curling inward", "swimming range shrinking as the center of the body glows more intensely", "internal pulse and contraction more central than external movement"],
+          collectivity: ["temporarily weakening connection with the colony", "a period of sorting internal signals", "surrounding organisms maintaining distance without disturbing the compression state"],
+          evolutionState: ["nuclear condensation type", "small light core forming at the center of the body", "scattered luminous points gathering toward center forming one high-density organ"]
+        }
+      }
+    ],
+    "초월형": [
+      {
+        title: "형태 전환형",
+        quote: "현재의 방식으로는 더 이상 갈 수 없을 때 몸의 구조 자체를 바꾸는 방식",
+        examples: ["창업, 프리랜서, 이직처럼 삶의 구조를 바꿈"],
+        features: {
+          movement: ["기존 유영 방식이 더 이상 통하지 않는 수역에 도달하면 잠시 정지", "몸을 접었다 펼치며 이전과 다른 추진 방식", "꼬리로만 움직이던 생물이 넓은 막을 펼쳐 활공하듯 이동하거나 촉수를 이용해 수직으로 상승", "환경에 맞춰 생김새 형태 변형"],
+          movementNote: "기존 방식이 통하지 않을 때 몸 자체를 바꿈",
+          collectivity: ["기존에 함께 움직이던 군집과 잠시 속도가 맞지 않음", "형태 전환 중에는 독립적인 변태 공간이 필요함", "전환 이후에는 새 이동 방식을 가진 개체들과 연결됨"],
+          collectivityNote: "전환 전 군집에서 분리되어 새 군집을 찾음",
+          evolutionState: ["전면 변태형", "지느러미, 아가미, 외피, 발광기관의 위치가 전체적으로 재배치"],
+          evolutionStateNote: "부분이 아닌 전체 구조가 바뀌는 상태"
+        },
+        featuresEN: {
+          movement: ["pausing when reaching zones where old swimming patterns no longer work", "folding and unfolding the body to activate a different propulsion mode", "creature that moved only by tail now spreading wide membrane to glide or using tentacles to rise vertically", "form shifting to match the new environment"],
+          collectivity: ["temporarily out of sync with the colony it moved with before", "requires an independent metamorphosis space during transformation", "after the shift connects with organisms that move in new ways"],
+          evolutionState: ["full metamorphosis type", "fins, gills, outer skin, and luminous organs all repositioned entirely"]
+        }
+      },
+      {
+        title: "관점 전환형",
+        quote: "같은 현실을 다른 방식으로 바라보며 소망의 의미 자체를 바꾸는 방식",
+        examples: ["상황을 해석하는 관점을 달리함", "단점을 강점으로 바꿔봄"],
+        features: {
+          movement: ["몸이 천천히 회전하며 주변을 다른 각도로 바라봄", "같은 위치에 있어도 위아래, 안쪽과 바깥쪽을 번갈아 보며 시야를 바꿈", "이동 거리는 크지 않지만 시선의 방향과 몸의 축이 완전히 달라짐"],
+          movementNote: "위치는 바뀌지 않아도 보는 방향 자체가 전환",
+          collectivity: ["기존 군집에서 벗어나지는 않지만 군집을 보는 위치가 달라짐"],
+          collectivityNote: "소속은 유지하되 시각이 달라진 상태",
+          evolutionState: ["시야 반전형", "눈이 하나의 방향만 보는 구조에서 여러 층의 렌즈를 가진 기관으로 변함", "외형이 크게 바뀌기보다 감지 방식이 전환되면서 같은 환경을 다르게 읽게 됨"],
+          evolutionStateNote: "감지 방식이 변하는 상태"
+        },
+        featuresEN: {
+          movement: ["body slowly rotating to observe surroundings from different angles", "alternating gaze between up and down, inside and outside even from the same position", "travel distance small but the direction of gaze and body axis completely changed"],
+          collectivity: ["does not leave the current colony but shifts the position from which it views the group"],
+          evolutionState: ["vision-reversal type", "eyes transforming from single-direction structure to an organ with multiple lens layers", "same environment read differently as sensing method shifts rather than outer form changing greatly"]
+        }
+      },
+      {
+        title: "한계 돌파형",
+        quote: "스스로 불가능하다고 여겼던 기준선을 넘어서는 방식",
+        examples: ["'나는 여기까지밖에 못 해'라는 선을 넘기", "발표 공포를 넘어 끝까지 말해봄"],
+        features: {
+          movement: ["평소에는 일정 깊이 아래에서만 움직이다가 어느 순간 수압이 강한 경계선을 향해 상승함", "경계에 닿기 전까지는 속도가 느리지만 경계선을 통과하는 순간 몸 전체가 강하게 점등됨", "유영 궤적은 부드러운 곡선보다 강한 상승선에 가깝다"],
+          movementNote: "경계를 넘는 순간 몸 전체가 활성화",
+          collectivity: ["돌파 순간에는 군집과 잠시 분리되지만 넘어간 뒤에는 새로운 수역의 개체들과 신호를 맞춤"],
+          collectivityNote: "넘기 전에는 혼자, 넘은 뒤에는 새 군집과 연결",
+          evolutionState: ["임계 변태형", "몸 안의 압축된 발광기관이 임계점에 도달하면 갑자기 외피가 열림", "기존 지느러미가 찢어지는 것이 아니라 더 높은 수압을 견디는 새로운 막으로 확장됨"],
+          evolutionStateNote: "임계점을 통과하는 순간 새 구조로 확장"
+        },
+        featuresEN: {
+          movement: ["normally moving only beneath a certain depth then suddenly ascending toward a high-pressure boundary", "slow until reaching the boundary then the entire body igniting strongly at the moment of crossing", "swimming trajectory closer to a strong ascending line than a gentle curve"],
+          collectivity: ["briefly separating from the colony at the moment of breakthrough, then syncing signals with new zone organisms after crossing"],
+          evolutionState: ["threshold metamorphosis type", "compressed luminous organ inside reaching critical point and outer skin suddenly opening", "not tearing existing fins but expanding into new membranes capable of withstanding higher pressure"]
+        }
+      }
+    ]
+  }
+};
+
+const AR_MAP = {
+    "안정 축적형": "1:1",
+    "상승 경쟁형": "9:16",
+    "생존 탈출·자유형": "16:9",
+    "희귀 가치형": "4:5",
+    "투자 확장형": "16:9",
+    "교감·존재형": "1:1",
+    "형제·친구 동행형": "16:9",
+    "연인 융합형": "4:5",
+    "관계 회복형": "1:1",
+    "소속 군체형": "16:9",
+    "하고 싶은 일 지속형": "4:5",
+    "결과 만들어내기형": "9:16",
+    "자기 기준 정립형": "9:16",
+    "병상 회복형": "4:5",
+    "가족 건강 기원형": "1:1",
+    "노년 신체 보존형": "4:5",
+    "마지막 시간 연장형": "1:1",
+    "공부 축적형": "9:16",
+    "운동 훈련형": "16:9",
+    "언어 습득형": "1:1",
+    "습관 정착형": "1:1",
+    "기술 숙련형": "4:5",
+    "장소 이탈형": "16:9",
+    "역할 탈피형": "9:16",
+    "시간 해방형": "1:1",
+    "기억 해방형": "4:5",
+    "주목 발광형": "9:16",
+    "칭찬 흡수형": "1:1",
+    "영향력 확산형": "16:9"
+};
+
+function getAspectRatio(wishType) {
+  return AR_MAP[wishType.title] || '4:5';
+}
+
+function generatePromptKO(wishCat, wishType, methodCat, methodType) {
+  const w = wishType.features;
+  const m = methodType.features;
+  const ar = getAspectRatio(wishType);
+  return `상징적 해양생물.\n\n실루엣: ${w.silhouette.join(', ')}.\n\n기관 구조: ${w.organStructure.join(', ')}.\n\n질감 / 텍스처: ${w.texture.join(', ')}.\n\n무게감: ${w.weight.join(', ')}.\n\n움직임: ${m.movement.join(', ')}.\n\n군집성: ${m.collectivity.join(', ')}.\n\n진화 상태: ${m.evolutionState.join(', ')}.\n\nNo text, no human, no logo --ar ${ar} --v 6.1 --style raw`;
+}
+
+function generatePromptShortKO(wishCat, wishType, methodCat, methodType) {
+  const w = wishType.features;
+  const m = methodType.features;
+  const ar = getAspectRatio(wishType);
+  const body = [...w.silhouette, ...w.organStructure, ...w.texture, ...w.weight].join(', ');
+  const behavior = [...m.movement, ...m.collectivity, ...m.evolutionState].join(', ');
+  return `상징적 해양생물. 몸은 ${body}. ${behavior}. No text, no human, no logo --ar ${ar} --v 6.1 --style raw`;
+}
+
+function generatePromptEN(wishType, methodType) {
+  const w = wishType.featuresEN || wishType.features;
+  const m = methodType.featuresEN || methodType.features;
+  const ar = getAspectRatio(wishType);
+  return `A symbolic sea creature.\n\nSilhouette: ${w.silhouette.join(', ')}.\n\nOrgan structure: ${w.organStructure.join(', ')}.\n\nTexture and surface: ${w.texture.join(', ')}.\n\nWeight and density: ${w.weight.join(', ')}.\n\nMovement: ${m.movement.join(', ')}.\n\nCollectivity: ${m.collectivity.join(', ')}.\n\nEvolution state: ${m.evolutionState.join(', ')}.\n\nNo text, no human, no logo --ar ${ar} --v 6.1 --style raw`;
+}
+
+function generatePromptShortEN(wishType, methodType) {
+  const w = wishType.featuresEN || wishType.features;
+  const m = methodType.featuresEN || methodType.features;
+  const ar = getAspectRatio(wishType);
+  const body = [...w.silhouette, ...w.organStructure, ...w.texture, ...w.weight].join(', ');
+  const behavior = [...m.movement, ...m.collectivity, ...m.evolutionState].join(', ');
+  return `A symbolic sea creature. Its body is ${body}. It moves with ${behavior}. No text, no human, no logo --ar ${ar} --v 6.1 --style raw`;
+}
+
+const wishCatTabs = document.getElementById('wish-cat-tabs');
+const wishTypeList = document.getElementById('wish-type-list');
+const methodCatTabs = document.getElementById('method-cat-tabs');
+const methodTypeList = document.getElementById('method-type-list');
+const genBtn = document.getElementById('gen-btn');
+
+let selectedWishCat = null;
+let selectedWishType = null;
+let selectedMethodCat = null;
+let selectedMethodType = null;
+
+function buildCatTabs(container, data, onSelect, type) {
+  container.innerHTML = '';
+  Object.keys(data).forEach(cat => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-tab';
+    btn.textContent = cat;
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      onSelect(cat);
+    });
+    container.appendChild(btn);
+  });
+}
+
+function buildTypeList(container, types, onSelect, currentSelected) {
+  container.innerHTML = '';
+  types.forEach((type, i) => {
+    const card = document.createElement('button');
+    card.className = 'type-card' + (currentSelected && currentSelected.title === type.title ? ' selected' : '');
+    card.innerHTML = `<div class="type-card-name">${type.title}</div><div class="type-card-quote">${type.quote}</div>`;
+    card.addEventListener('click', () => {
+      container.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      onSelect(type);
+    });
+    container.appendChild(card);
+  });
+}
+
+function onWishCatSelect(cat) {
+  selectedWishCat = cat;
+  selectedWishType = null;
+  buildTypeList(wishTypeList, DATA.wish[cat], (type) => {
+    selectedWishType = type;
+    checkReady();
+  }, null);
+  checkReady();
+}
+
+function onMethodCatSelect(cat) {
+  selectedMethodCat = cat;
+  selectedMethodType = null;
+  buildTypeList(methodTypeList, DATA.method[cat], (type) => {
+    selectedMethodType = type;
+    checkReady();
+  }, null);
+  checkReady();
+}
+
+function checkReady() {
+  genBtn.disabled = !(selectedWishType && selectedMethodType);
+}
+
+buildCatTabs(wishCatTabs, DATA.wish, onWishCatSelect, 'wish');
+buildCatTabs(methodCatTabs, DATA.method, onMethodCatSelect, 'method');
+
+const FEATURE_META = [
+  { key: 'silhouette', noteKey: 'silhouetteNote', label: '실루엣', num: '01' },
+  { key: 'organStructure', noteKey: 'organStructureNote', label: '기관 구조', num: '02' },
+  { key: 'texture', noteKey: 'textureNote', label: '질감 / 텍스처', num: '03' },
+  { key: 'weight', noteKey: 'weightNote', label: '무게감', num: '04' },
+  { key: 'movement', noteKey: 'movementNote', label: '움직임', num: '05' },
+  { key: 'collectivity', noteKey: 'collectivityNote', label: '군집성', num: '06' },
+  { key: 'evolutionState', noteKey: 'evolutionStateNote', label: '진화 상태', num: '07' },
+];
+
+genBtn.addEventListener('click', () => {
+  if (!selectedWishType || !selectedMethodType) return;
+
+  document.getElementById('result-empty').classList.add('hidden');
+  const card = document.getElementById('result-card');
+  card.classList.remove('hidden');
+
+  document.getElementById('r-wish-cat').textContent = selectedWishCat;
+  document.getElementById('r-method-cat').textContent = selectedMethodCat;
+  document.getElementById('r-combo-title').textContent = `${selectedWishType.title} × ${selectedMethodType.title}`;
+  document.getElementById('r-wish-title').textContent = selectedWishType.title;
+  document.getElementById('r-wish-quote').textContent = `"${selectedWishType.quote}"`;
+
+  const wishEx = document.getElementById('r-wish-examples');
+  wishEx.innerHTML = (selectedWishType.examples || []).map(e => `<span class="meta-example-tag">${e}</span>`).join('');
+
+  document.getElementById('r-method-title').textContent = selectedMethodType.title;
+  document.getElementById('r-method-quote').textContent = `"${selectedMethodType.quote}"`;
+
+  const methodEx = document.getElementById('r-method-examples');
+  methodEx.innerHTML = (selectedMethodType.examples || []).map(e => `<span class="meta-example-tag">${e}</span>`).join('');
+
+  const featuresGrid = document.getElementById('r-features');
+  featuresGrid.innerHTML = '';
+
+  const allFeatures = {
+    ...selectedWishType.features,
+    ...selectedMethodType.features
+  };
+
+  FEATURE_META.forEach(meta => {
+    const items = allFeatures[meta.key] || [];
+    const note = allFeatures[meta.noteKey] || '';
+    const fc = document.createElement('div');
+    fc.className = 'feature-card';
+    fc.innerHTML = `
+      <div class="feature-num">${meta.num}</div>
+      <div class="feature-name">${meta.label}</div>
+      <div class="feature-items">
+        ${items.map(i => `<div class="feature-item">${i}</div>`).join('')}
+      </div>
+      ${note ? `<div class="feature-note">${note}</div>` : ''}
+    `;
+    featuresGrid.appendChild(fc);
+  });
+
+  const el = document.getElementById('r-prompt');
+  el.dataset.fullKo  = generatePromptKO(selectedWishCat, selectedWishType, selectedMethodCat, selectedMethodType);
+  el.dataset.shortKo = generatePromptShortKO(selectedWishCat, selectedWishType, selectedMethodCat, selectedMethodType);
+  el.dataset.fullEn  = generatePromptEN(selectedWishType, selectedMethodType);
+  el.dataset.shortEn = generatePromptShortEN(selectedWishType, selectedMethodType);
+
+  // 탭·언어 상태 초기화
+  document.getElementById('tab-full').classList.add('active');
+  document.getElementById('tab-short').classList.remove('active');
+  document.getElementById('lang-ko').classList.add('active');
+  document.getElementById('lang-en').classList.remove('active');
+  currentLang = 'ko';
+  currentTab = 'full';
+  el.textContent = el.dataset.fullKo;
+
+  card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+let currentTab = 'full';
+let currentLang = 'ko';
+
+function updatePrompt() {
+  const el = document.getElementById('r-prompt');
+  const key = currentTab + (currentLang === 'ko' ? 'Ko' : 'En');
+  el.textContent = el.dataset[key] || '';
+}
+
+document.getElementById('tab-full').addEventListener('click', () => {
+  currentTab = 'full';
+  document.getElementById('tab-full').classList.add('active');
+  document.getElementById('tab-short').classList.remove('active');
+  updatePrompt();
+});
+
+document.getElementById('tab-short').addEventListener('click', () => {
+  currentTab = 'short';
+  document.getElementById('tab-short').classList.add('active');
+  document.getElementById('tab-full').classList.remove('active');
+  updatePrompt();
+});
+
+document.getElementById('lang-ko').addEventListener('click', () => {
+  currentLang = 'ko';
+  document.getElementById('lang-ko').classList.add('active');
+  document.getElementById('lang-en').classList.remove('active');
+  updatePrompt();
+});
+
+document.getElementById('lang-en').addEventListener('click', () => {
+  currentLang = 'en';
+  document.getElementById('lang-en').classList.add('active');
+  document.getElementById('lang-ko').classList.remove('active');
+  updatePrompt();
+});
+
+function copyText(text) {
+  // 1순위: clipboard API
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none;';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+
+document.getElementById('copy-btn').addEventListener('click', () => {
+  const promptText = document.getElementById('r-prompt').textContent;
+  const btn = document.getElementById('copy-btn');
+  copyText(promptText);
+  btn.textContent = '복사됨 ✓';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.textContent = '복사';
+    btn.classList.remove('copied');
+  }, 2000);
+});
+</script>
+</body>
+</html>
